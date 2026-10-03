@@ -8,7 +8,7 @@
     --color-surface-raised: rgb(9 13 34 / 70%);
     --color-surface-input: rgb(15 23 42 / 50%);
 
-    --color-text: #f8fafc;
+    --color-text: #ffffff;
     --color-text-muted: #94a3b8;
     --color-text-on-primary: #030712;
     --color-text-accent: var(--color-primary);
@@ -19,7 +19,7 @@
     --color-border-input-highlight: rgb(0 240 255 / 53%);
 
     --color-step-active: #236dff;
-    --color-step-inactive: #777e8d;
+    --color-step-register: #88A5E8;
     --color-danger: #ff4b4b;
     --color-warning: #ffff00;
     --color-success: #11a72c;
@@ -84,4 +84,22 @@
     --space-12: 48px;
     --space-16: 64px;
     --space-20: 80px;
+    
+
+    --radius-none: 0;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+
+    --border-width: 1px;
+
+    --border-color: #007FFF;
+
+    --radius-button: var(--radius-sm);
+    --radius-input: var(--radius-sm);
+    --radius-product-card: var(--radius-md);
+    --radius-category-card: var(--radius-lg);
+    --radius-auth-card: var(--radius-xl);
 }

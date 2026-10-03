@@ -1,0 +1,131 @@
+.header-top {
+    padding: 11px 48px 11px 48px;
+    background-color: var(--color-surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 26px;
+}
+
+.header-ul {
+    display: flex;
+    gap: 19px;
+}
+
+.header-ul li {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-text-muted);
+    font-weight: var(--weight-bold);
+}
+
+.header-group__button {
+    display: flex;
+    gap: 35px;
+}
+
+.header__cart {
+    display: flex;
+    color: var(--color-text);
+    padding: 6px var(--space-2);
+    gap: var(--space-4);
+    width: 144px;
+}
+
+.header__row {
+    display: flex;
+    justify-content: space-between;
+    background-color: #163064;
+    padding: 14px 48px;
+    position: relative;
+    align-items: center;
+}
+
+.header__actions {
+    display: flex;
+    gap: var(--space-16);
+}
+
+.header__search {
+    display: flex;
+    position: relative;
+}
+
+.header__search input {
+    border-radius: 4px;
+    width: 254px;
+    border: var(--border-width) solid var(--border-color);
+    background-color: #0D2155;
+}
+
+.header__search input::placeholder {
+    padding-left: 16px;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-text-muted);
+}
+
+.header__search-btn {
+    padding: 6px var(--space-2);
+    position: absolute;
+    right: 0;
+    height: 35px;
+}
+
+.header__select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background-color: transparent;
+  border: none;
+  color: var(--color-text-light);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+ 
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  color: var(--color-text-muted);
+}
+
+.titulo-cadastrar,
+.titulo-iniciar {
+    font-size: 14px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+
+.header-exp__dropdown,
+.header-recom___dropdown {
+    display: flex;
+    align-items: center;
+}
+
+
+.setinha-recommendation__dropdown {
+    width: 15px;
+    height: 10px;
+    transform: translateX(15px);
+
+}
+
+.setinha-exploration__dropdown {
+    transform: translateX(-40px);
+    width: 15px;
+    height: 10px;
+}
+
+.header-bottom__recommendation {
+    display: flex;
+    flex-direction: row;
+    gap: 55px;
+}
+

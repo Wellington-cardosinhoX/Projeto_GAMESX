@@ -1,0 +1,19 @@
+.btn {
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-button);
+    font-weight: var(--weight-bold);
+    font-family: var(--font-heading);
+}
+
+.button-primary {
+    background: var(--gradient-primary);
+    color: var(--color-text-on-primary);
+    box-shadow: var(--shadow-primary);
+}
+
+.button-cadastrar {
+    background-color: var(--color-step-register);
+    color: var(--color-text-on-primary);
+}
+
+

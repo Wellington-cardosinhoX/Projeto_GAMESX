@@ -1,3 +1,73 @@
-<header>
-    <img src="../../../../assets/image 2.png" />
+<header class="header">
+    <div class="header-top">
+        <div class="header-container">
+            <img src="/assets/img/Logo.png" alt="logo da empresa" style="height: 65px; width: 162px;" />
+    
+            <nav>
+                <ul class="header-ul">
+                    <li>
+                        <a routerLink="/">HOME</a>
+                    </li>
+                    <li>
+                        <a routerLink="/categorias">CATEGORIAS</a>
+                    </li>
+                    <li>
+                        <a routerLink="/sobre">SOBRE</a>
+                    </li>
+                    <li>
+                        <a routerLink="/ajuda">AJUDA</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    
+        <div class="header-group__button">
+            <button class="btn button-primary"><span class="titulo-iniciar">INICIAR SESSÃO</span></button>
+            <button class="btn button-cadastrar"><span class="titulo-cadastrar">CADASTRAR</span></button>
+        </div>
+    </div>
+
+    <div class="header__bottom">
+        <div class="header__row">
+            <div class="header-bottom__recommendation">
+                <div class="header-exp__dropdown">
+                    <select class="header__select" aria-label="Explorar">
+                        <option value="">Explorar</option>
+                        <option value="lancamentos">Lançamentos</option>
+                        <option value="mais-vendidos">Mais vendidos</option>
+                        <option value="promocoes">Promoções</option>
+                    </select>
+
+                    <img class="setinha-exploration__dropdown" src="/assets/img/SetinhaDropDown.png" />
+                </div>
+
+
+                <div class="header-recom___dropdown" style="display: flex; align-items: center;">
+                    <select class="header__select recom" aria-label="Explorar">
+                        <option value="">Recomendações</option>
+                        <option value="lancamentos">Lançamentos</option>
+                        <option value="mais-vendidos">Mais vendidos</option>
+                        <option value="promocoes">Promoções</option>
+                    </select>
+
+
+                    <img class="setinha-recommendation__dropdown" src="/assets/img/SetinhaDropDown.png" />
+                </div>             
+            </div>
+
+            <div class="header__actions">
+                <div class="header__search">
+                    <input type="text" name="" id="" placeholder="Buscar na loja">
+                    <button class="header__search-btn btn button-primary" type="submit" aria-label="Buscar">
+                        <img src="/assets/img/Lupa.png" alt="" />
+                    </button>
+                </div>
+        
+                <button class="header__cart btn button-primary" routerLink="/carrinho">
+                    <img src="/assets/img/Carrinho.png" alt="carrinho de compras">
+                    <span>Carrinho 0</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </header>
