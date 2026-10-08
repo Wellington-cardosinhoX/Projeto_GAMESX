@@ -102,4 +102,25 @@
     --radius-product-card: var(--radius-md);
     --radius-category-card: var(--radius-lg);
     --radius-auth-card: var(--radius-xl);
+
+
+    --register-background: #030712;
+    --register-panel-background: #020617;
+    --register-text: #f8fafc;
+    --register-text-muted: #94a3b8;
+    --register-icon-muted: #475569;
+    --register-accent: #00f0ff;
+    --register-blue: #3b82f6;
+    --register-purple: #8b5cf6;
+    --register-border: rgb(0 240 255 / 20%);
+
+    --register-font-body: "Geist", sans-serif;
+    --register-font-heading: "Outfit", sans-serif;
+    --register-font-mono: "Geist Mono", monospace;
+
+    margin: 0;
+    background: var(--register-background);
+    color: var(--register-text);
+    font-family: var(--register-font-body);
+    -webkit-font-smoothing: antialiased;
 }
