@@ -28,7 +28,6 @@
 
 .footer__container {
   width: 100%;
-  max-width: 1312px;
   margin-inline: auto;
 
   display: flex;
