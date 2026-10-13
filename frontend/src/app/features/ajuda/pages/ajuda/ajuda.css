@@ -1,0 +1,405 @@
+.help-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  width: 100%;
+  background: var(--color-background);
+  color: var(--color-text);
+
+  font-family: var(--font-body);
+  font-weight: 400;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.help-page,
+.help-page *,
+.help-page *::before,
+.help-page *::after {
+  box-sizing: border-box;
+}
+
+.help-page h1,
+.help-page h2,
+.help-page h3,
+.help-page p,
+.help-page ul {
+  margin: 0;
+}
+
+.help-page ul {
+  padding: 0;
+  list-style: none;
+}
+
+.help-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.help-page button {
+  font: inherit;
+}
+
+.help-container {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* =========================
+   LUZES DECORATIVAS
+   ========================= */
+
+/*
+  Posições relativas ao conteúdo,
+  descontando o header/subheader da referência.
+*/
+
+.help-glow {
+  position: absolute;
+  z-index: 0;
+
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.help-glow--purple {
+  top: 191px;
+  left: -120px;
+
+  width: 400px;
+  height: 400px;
+
+  background: var(--color-purple);
+  opacity: 0.12;
+  filter: blur(140px);
+}
+
+.help-glow--cyan {
+  top: 511px;
+  right: -40px;
+
+  width: 500px;
+  height: 500px;
+
+  background: var(--color-primary);
+  opacity: 0.07;
+  filter: blur(160px);
+}
+
+/* =========================
+   ELEMENTOS COMPARTILHADOS
+   ========================= */
+
+.help-system {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--color-text-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 13px;
+  letter-spacing: 1px;
+}
+
+.help-system::before {
+  content: "";
+  flex: 0 0 6px;
+
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+
+  background: var(--color-primary);
+  filter: blur(2px);
+}
+
+.help-section-title {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 40px;
+}
+
+/* Cantos tecnológicos */
+
+.help-corners {
+  position: relative;
+}
+
+.help-corners::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+
+  background:
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) left top / 12px 2px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) left top / 2px 12px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) right top / 12px 2px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) right top / 2px 12px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) left bottom / 12px 2px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) left bottom / 2px 12px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) right bottom / 12px 2px,
+
+    linear-gradient(
+      var(--color-border-accent),
+      var(--color-border-accent)
+    ) right bottom / 2px 12px;
+
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* =========================
+   INTRODUÇÃO
+   ========================= */
+
+.help-intro {
+  padding: 80px 64px 40px;
+}
+
+.help-intro > .help-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.help-intro__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.help-intro__title {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+
+.help-intro__description {
+  width: 100%;
+  max-width: 640px;
+
+  color: var(--color-text-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.help-topics-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* =========================
+   ASSUNTOS DE AJUDA
+   ========================= */
+
+.help-topics {
+  padding: 20px 64px 80px;
+}
+
+.help-topics__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.help-topics__grid > li {
+  min-width: 0;
+}
+
+.help-topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  width: 100%;
+  min-height: 260px;
+  padding: 23px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  /* Fallback */
+  background: var(--color-surface);
+
+  /* Mantém os 80% de opacidade do fundo da referência */
+  background: color-mix(
+    in srgb,
+    var(--color-surface) 80%,
+    transparent
+  );
+
+  transition: border-color 160ms ease;
+}
+
+.help-topic__title {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 30px;
+}
+
+.help-topic:hover {
+  border-color: var(--color-border-accent);
+}
+
+/* =========================
+   FAQ
+   ========================= */
+
+.help-faq {
+  position: relative;
+  z-index: 1;
+
+  padding: 79px 64px 33px;
+
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.help-faq > .help-container {
+  display: flex;
+  flex-direction: column;
+  gap: 41px;
+}
+
+.help-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+
+  /*
+    Na referência, as caixas do FAQ são
+    22px mais largas que o conteúdo principal.
+  */
+  width: calc(100% + 22px);
+  margin-left: -11px !important;
+}
+
+.help-faq__item {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.help-faq__item details {
+  width: 100%;
+}
+
+.help-faq__item details[open] .help-faq__arrow {
+  transform: rotate(180deg);
+}
+
+.help-faq__item details[open] .help-faq__question {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.help-faq__question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+
+  width: 100%;
+  min-height: 70px;
+  padding: 20px 69px 20px 29px;
+
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 30px;
+  text-align: left;
+
+  cursor: pointer;
+  list-style: none;
+  transition: background 160ms ease;
+}
+
+.help-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.help-faq__arrow {
+  display: block;
+  flex: 0 0 24px;
+
+  width: 24px;
+  height: 24px;
+
+  fill: var(--color-primary);
+  transition: transform 160ms ease;
+}
+
+.help-faq__question:hover {
+  background: var(--color-surface-input);
+}
+
+.help-faq__answer {
+  padding: 22px 69px 24px 29px;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.help-faq__answer strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+
+.help-topic:focus-visible,
+.help-faq__question:focus-visible {
+  outline: 2px solid var(--color-border-accent);
+  outline-offset: 4px;
+}
+
+
