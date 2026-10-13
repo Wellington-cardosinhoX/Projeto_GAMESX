@@ -35,8 +35,7 @@ svg {
 }
 
 button,
-textarea,
-select {
+textarea, select {
   font: inherit;
   color: inherit;
 }

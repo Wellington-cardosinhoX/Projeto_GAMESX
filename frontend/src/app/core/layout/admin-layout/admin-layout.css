@@ -1,0 +1,16 @@
+/* admin-layout.css */
+:host {
+  display: block;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.admin-layout__content {
+  min-width: 0;
+  padding: var(--space-5);
+  background-color: var(--color-background);
+}

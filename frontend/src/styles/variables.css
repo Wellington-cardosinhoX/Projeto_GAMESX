@@ -123,4 +123,19 @@
     color: var(--register-text);
     font-family: var(--register-font-body);
     -webkit-font-smoothing: antialiased;
+
+
+
+
+     --fundo: #030813;
+    --fundo-tabela: #343539;
+    --azul-botao: #5b8dff;
+    --azul-busca: #0c1a38;
+    --campo-busca: #1c212a;
+    --texto: #ffffff;
+    --texto-escuro: #0a0f1c;
+    --verde-status: #8ff58f;
+    --ciano-editar: #1fd1e8;
+    --vermelho-deletar: #e5160f;
+    --linha: #e8e8e8;
 }

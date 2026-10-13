@@ -8,7 +8,8 @@ import { Sobre } from './features/sobre/pages/sobre/sobre'
 import { Ajuda } from './features/ajuda/pages/ajuda/ajuda'
 import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
-import { AdminSidebar } from './core/layout/admin-layout/admin-sidebar/admin-sidebar';
+import { Dashboard } from './features/admin/pages/dashboard/dashboard';
+import { Produtos } from './features/admin/pages/produtos/produtos';
 
 export const routes: Routes = [
     {
@@ -33,7 +34,8 @@ export const routes: Routes = [
     path: '',
     component: AdminLayout,
     children: [
-      { path: 'dashboard', component: AdminSidebar },
+      { path: 'dashboard', component: Dashboard },
+      { path: 'produtos', component: Produtos}
     ],
   },
 ];
