@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+            $table->string('path');
+            $table->boolean('is_cover')->default(false);
+            $table->integer('position')->default(0);
             $table->timestamps();
         });
     }
