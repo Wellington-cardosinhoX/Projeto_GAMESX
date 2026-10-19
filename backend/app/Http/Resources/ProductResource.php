@@ -12,15 +12,15 @@ class ProductResource extends JsonResource
         $cover = $this->images->firstWhere('is_cover', true) ?? $this->images->first();
 
         return [
-            'id'          => $this->id,
-            'name'        => $this->name,
-            'sku'         => $this->sku,
+            'id' => $this->id,
+            'name' => $this->name,
+            'sku' => $this->sku,
             'description' => $this->description,
-            'price'       => (float) $this->price,
-            'status'      => $this->status,
-            'category'    => $this->category?->name,
-            'categoryId'  => $this->category_id,
-            'coverUrl'    => $cover ? asset('storage/' . $cover->path) : null,
+            'price'  => (float) $this->price,
+            'status' => $this->status,
+            'category' => $this->category?->name,
+            'categoryId' => $this->category_id,
+            'coverUrl' => $cover ? asset('storage/' . $cover->path) : null,
         ];
     }
 }

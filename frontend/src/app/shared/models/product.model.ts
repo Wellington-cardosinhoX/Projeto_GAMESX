@@ -15,10 +15,3 @@ export interface Category {
   name: string;
 }
 
-export interface Image {
-  id: number;
-  productId: number;
-  path: string;
-  isCover: number;
-  position: number;
-}

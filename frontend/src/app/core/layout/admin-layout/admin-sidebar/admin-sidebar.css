@@ -22,18 +22,18 @@
 }
 
 .sidebar__logo {
-  display: block;
+  display: grid;
+  place-items: center;
+  min-height: 42px;
   margin-bottom: 56px;
-  text-align: center;
 }
 
-.sidebar__logo-text {
-  font-size: 28px;
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 0.5px;
+.sidebar__logo img {
+  display: block;
+  width: min(100%, 156px);
+  max-height: 42px;
+  object-fit: contain;
 }
-.sidebar__logo-text b { color: #4f8cff; }
 
 .sidebar__nav ul {
   display: flex;
@@ -50,10 +50,30 @@
   border-radius: 8px;
   font-size: 15px;
   font-weight: 500;
+  color: rgb(255 255 255 / 76%);
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
-.nav-link svg { width: 24px; height: 24px; flex-shrink: 0; }
-.nav-link.is-active { background: #4f8cff; }
-.nav-link:not(.is-active):hover { background: rgba(255, 255, 255, 0.06); }
+.nav-link__icon {
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: #8fb2ff;
+  transition: background-color 0.2s, color 0.2s;
+}
+.nav-link svg { width: 20px; height: 20px; }
+.nav-link.is-active {
+  background: linear-gradient(135deg, #4f8cff, #3973e6);
+  color: #fff;
+  box-shadow: 0 7px 16px rgb(34 89 190 / 30%);
+}
+.nav-link.is-active .nav-link__icon {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}
+.nav-link:not(.is-active):hover { color: #fff; transform: translateX(2px); }
 
 .sidebar__user {
   margin-top: auto;

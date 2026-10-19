@@ -1,19 +1,23 @@
 <aside class="sidebar">
-  <a class="sidebar__logo" href="#" aria-label="GamesX">
-    <span class="sidebar__logo-text">GAMES<b>X</b></span>
+  <a class="sidebar__logo" routerLink="/dashboard" aria-label="GamesX - Painel administrativo">
+    <img src="assets/img/Logo.png" alt="GamesX">
   </a>
 
   <nav class="sidebar__nav" aria-label="Menu admin">
     <ul>
       <li>
-        <a routerLink="/dashboard" class="nav-link is-active" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m8 15 4-5 3 3 5-6"/></svg>
+        <a routerLink="/dashboard" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link" ariaCurrentWhenActive="page">
+          <span class="nav-link__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m8 15 4-5 3 3 5-6"/></svg>
+          </span>
           Dashboard
         </a>
       </li>
       <li>
-        <a routerLink="/produtos" class="nav-link">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a3 3 0 0 1 3 3.2l-.6 5.2a2.4 2.4 0 0 1-4.2 1.2L14 15H10l-2.2 2.6a2.4 2.4 0 0 1-4.2-1.2L3 11.2A3 3 0 0 1 6 8Z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13.5h.01"/></svg>
+        <a routerLink="/produtos" routerLinkActive="is-active" class="nav-link" ariaCurrentWhenActive="page">
+          <span class="nav-link__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 8h12a3 3 0 0 1 3 3.2l-.6 5.2a2.4 2.4 0 0 1-4.2 1.2L14 15H10l-2.2 2.6a2.4 2.4 0 0 1-4.2-1.2L3 11.2A3 3 0 0 1 6 8Z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13.5h.01"/></svg>
+          </span>
           Produtos
         </a>
       </li>

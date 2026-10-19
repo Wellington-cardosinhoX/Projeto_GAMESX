@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class AuthController extends Controller
+{
+    public function login(Request $request) {
+        $data = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $user = User::where('email', $data['email'])->first();
+
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'E-mail ou senha inválidos.'], 422);
+        }
+
+        if ($user->status === 'bloqueado') {
+            return response()->json(['message' => 'Conta bloqueada.'], 403);
+        }
+
+        return [
+            'token' => $user->createToken('gamesx')->plainTextToken,
+            'user'  => [
+                'id'    => $user->id,
+                'name'  => $user->name,
+                'email' => $user->email,
+                'role'  => $user->role,
+            ],
+        ];
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+        return response()->noContent();
+    }
+
+    public function me(Request $request)
+    {
+        $u = $request->user();
+        return ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role];
+    }
+}
