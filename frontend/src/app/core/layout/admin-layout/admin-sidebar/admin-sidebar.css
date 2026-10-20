@@ -79,15 +79,54 @@
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
-  font-size: 15px;
-  font-weight: 500;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px;
+  border: 1px solid rgb(143 178 255 / 18%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
 }
 
 .sidebar__avatar {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
   width: 48px;
-  height: 48px;
+  height: 40px;
   border-radius: 50%;
-  background: #d9d9d9;
+  background: linear-gradient(145deg, #6ea5ff, #3973e6);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgb(34 89 190 / 32%);
+}
+
+.sidebar__user-info {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sidebar__user-name {
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__user-role {
+  color: rgb(255 255 255 / 58%);
+  font-size: 11px;
+}
+
+.sidebar__user-status {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #54d99b;
+  box-shadow: 0 0 10px rgb(84 217 155 / 55%);
 }
