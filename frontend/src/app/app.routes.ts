@@ -10,17 +10,29 @@ import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { Dashboard } from './features/admin/pages/dashboard/dashboard';
 import { Produtos } from './features/admin/pages/produtos/produtos';
+import { adminGuard } from './core/guards/admin-guard';
+
 
 export const routes: Routes = [
-    {
-        path: '',
-        component: MainLayout,
-        children: [
-        { path: '', component: Home },
-        { path: 'categorias', component: Category },
-        { path: 'sobre', component: Sobre},
-        { path: 'ajuda', component: Ajuda}
-        ],
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [adminGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: Dashboard },
+      { path: 'produtos', component: Produtos },
+    ],
+  },
+  {
+    path: '',
+    component: MainLayout,
+    children: [
+      { path: '', component: Home },
+      { path: 'categorias', component: Category },
+      { path: 'sobre', component: Sobre },
+      { path: 'ajuda', component: Ajuda },
+    ],
   },
   {
     path: '',
@@ -30,12 +42,6 @@ export const routes: Routes = [
       { path: 'cadastro', component: Register },
     ],
   },
-  {
-    path: '',
-    component: AdminLayout,
-    children: [
-      { path: 'dashboard', component: Dashboard },
-      { path: 'produtos', component: Produtos}
-    ],
-  },
+
+  { path: '**', redirectTo: '' },
 ];
