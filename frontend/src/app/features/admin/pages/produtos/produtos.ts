@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { ProductService } from '../../../../shared/services/product';
 import { Category, Product } from '../../../../shared/models/product.model';
 
@@ -20,6 +21,7 @@ export class Produtos implements OnInit {
 
   produtos = signal<Product[]>([]);
   categorias = signal<Category[]>([]);
+  carregando = signal(false);
   modalAberto = false;
   editingId: number | null = null;
   produtoParaExcluir: Product | null = null;
@@ -50,7 +52,13 @@ export class Produtos implements OnInit {
   }
 
   carregar() {
-    this.productService.list(this.termo).subscribe(res => this.produtos.set(res.data));
+    this.carregando.set(true);
+    this.productService.list(this.termo)
+      .pipe(finalize(() => this.carregando.set(false)))
+      .subscribe({
+        next: res => this.produtos.set(res.data),
+        error: () => this.produtos.set([]),
+      });
   }
 
   buscar(e: Event) {

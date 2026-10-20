@@ -4,8 +4,8 @@
         <button class="btn-adicionar" type="button" (click)="abrirModal()">+ Adicionar novo jogo</button>
       </header>
    
-      <form class="busca" role="search" onsubmit="return false">
-        <input class="busca__campo" type="search" placeholder="Buscar Produto" aria-label="Buscar produto">
+      <form class="busca" role="search" (ngSubmit)="buscar($event)">
+        <input class="busca__campo" type="search" name="search" [(ngModel)]="termo" placeholder="Buscar produto por nome ou SKU" aria-label="Buscar produto por nome ou SKU">
         <button class="busca__botao" type="submit" aria-label="Buscar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>
@@ -29,6 +29,29 @@
             </tr>
           </thead>
           <tbody>
+            @if (carregando()) {
+              <tr class="tabela__loading" aria-hidden="true">
+                <td colspan="8">
+                  <span class="tabela__loading-indicador"><span class="tabela__loading-orbita"></span><span class="tabela__loading-ponto"></span></span>
+                  <span class="tabela__loading-texto">Buscando jogos no Ngonit<span class="tabela__loading-pulso">...</span></span>
+                  <span class="tabela__loading-legenda">Preparando seu catálogo</span>
+                </td>
+              </tr>
+              @for (linha of [1, 2, 3, 4]; track linha) {
+                <tr class="tabela__skeleton" aria-hidden="true">
+                  <td><span class="skeleton skeleton--capa"></span></td>
+                  <td><span class="skeleton skeleton--texto"></span></td>
+                  <td><span class="skeleton skeleton--curto"></span></td>
+                  <td><span class="skeleton skeleton--medio"></span></td>
+                  <td><span class="skeleton skeleton--curto"></span></td>
+                  <td><span class="skeleton skeleton--status"></span></td>
+                  <td><span class="skeleton skeleton--acao"></span></td>
+                  <td><span class="skeleton skeleton--acao"></span></td>
+                </tr>
+              }
+            } @else if (produtos().length === 0) {
+              <tr class="tabela__vazia"><td colspan="8">Nenhum produto encontrado.</td></tr>
+            } @else {
             @for (produto of produtos(); track produto.id) {
               <tr>
                 <td>
@@ -75,6 +98,7 @@
                   </button>
                 </td>
               </tr>
+            }
             }
           </tbody>
         </table>

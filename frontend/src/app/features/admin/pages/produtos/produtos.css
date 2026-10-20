@@ -83,11 +83,13 @@ body {
   background: transparent;
   font-family: inherit;
   font-size: 0.9375rem;
-  color: #3d4252;
+  color: #f4f7ff;
+  caret-color: var(--azul-botao);
 }
 
 .busca__campo::placeholder {
-  color: #7b8396;
+  color: #b8c5dc;
+  opacity: 1;
 }
 
 .busca__botao {
@@ -143,6 +145,114 @@ body {
   padding: 12px;
   border-top: 1px solid var(--linha);
   border-bottom: 1px solid var(--linha);
+}
+
+.tabela__loading td {
+  height: 112px;
+  padding: 16px 12px 10px;
+  border: 0;
+  text-align: center;
+}
+
+.tabela__loading-indicador {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 7px;
+}
+
+.tabela__loading-orbita {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(91 141 255 / 20%);
+  border-top-color: var(--azul-botao);
+  border-radius: 50%;
+  animation: tabela-girar 0.85s linear infinite;
+}
+
+.tabela__loading-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7ce7ff;
+  box-shadow: 0 0 12px rgb(124 231 255 / 85%);
+  animation: tabela-brilhar 1.2s ease-in-out infinite alternate;
+}
+
+.tabela__loading-texto,
+.tabela__loading-legenda {
+  display: block;
+}
+
+.tabela__loading-texto {
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tabela__loading-pulso {
+  display: inline-block;
+  width: 15px;
+  text-align: left;
+  animation: tabela-pontinhos 1.2s steps(4, end) infinite;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.tabela__loading-legenda {
+  margin-top: 3px;
+  color: var(--texto);
+  font-size: 0.62rem;
+  font-weight: 400;
+  opacity: 0.62;
+}
+
+.tabela__skeleton td {
+  height: 76px;
+}
+
+.skeleton {
+  display: block;
+  height: 10px;
+  margin: auto;
+  border-radius: 999px;
+  background: linear-gradient(100deg, rgb(255 255 255 / 5%) 20%, rgb(124 231 255 / 18%) 45%, rgb(255 255 255 / 5%) 70%);
+  background-size: 220% 100%;
+  animation: tabela-shimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton--capa {
+  width: 42px;
+  height: 52px;
+  border-radius: 5px;
+}
+
+.skeleton--texto { width: min(120px, 85%); }
+.skeleton--curto { width: 58px; }
+.skeleton--medio { width: 76px; }
+.skeleton--status { width: 48px; height: 18px; }
+.skeleton--acao { width: 18px; height: 18px; border-radius: 5px; }
+
+.tabela__vazia td {
+  height: 250px;
+  color: var(--texto);
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+@keyframes tabela-girar { to { transform: rotate(360deg); } }
+@keyframes tabela-brilhar { to { transform: scale(0.65); opacity: 0.55; } }
+@keyframes tabela-shimmer { to { background-position: -220% 0; } }
+@keyframes tabela-pontinhos { 0% { width: 0; } 100% { width: 15px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tabela__loading-orbita,
+  .tabela__loading-ponto,
+  .tabela__loading-pulso,
+  .skeleton { animation: none; }
 }
 
 .seletor-imagem {
