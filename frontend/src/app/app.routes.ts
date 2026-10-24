@@ -10,6 +10,7 @@ import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { Dashboard } from './features/admin/pages/dashboard/dashboard';
 import { Produtos } from './features/admin/pages/produtos/produtos';
+import { Categorias } from './features/admin/pages/categorias/categorias';
 import { adminGuard } from './core/guards/admin-guard';
 
 
@@ -22,6 +23,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: Dashboard },
       { path: 'produtos', component: Produtos },
+      { path: 'categorias', component: Categorias },
     ],
   },
   {

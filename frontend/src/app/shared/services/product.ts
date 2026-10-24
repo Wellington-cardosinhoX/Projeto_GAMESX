@@ -7,14 +7,14 @@ export class ProductService {
   private http = inject(HttpClient);
   private api = 'http://localhost:8000/api/admin';
 
-  list(search = '') {
-    const params: { search?: string } = {};
+  list(search = '', page = 1) {
+    const params: { search?: string; page: number } = { page };
 
     if (search) {
       params.search = search;
     }
 
-    return this.http.get<{ data: Product[] }>(
+    return this.http.get<{ data: Product[]; meta?: { current_page: number; last_page: number; total: number } }>(
       `${this.api}/products`,
       { params }
     );

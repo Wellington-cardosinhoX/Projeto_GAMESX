@@ -1,0 +1,45 @@
+<div class="categorias-container">
+  <header>
+    <h1>Gerenciamento de categorias</h1>
+    <p>Cadastre as categorias disponíveis para os produtos.</p>
+  </header>
+
+  <section class="cadastro" aria-labelledby="cadastro-titulo">
+    <h2 id="cadastro-titulo">Adicionar categoria</h2>
+    <form #form="ngForm" (ngSubmit)="adicionar()">
+      <label for="nome-categoria">Nome da categoria</label>
+      <div class="cadastro__campos">
+        <input id="nome-categoria" name="nome" [(ngModel)]="nome" required maxlength="60"
+          placeholder="Ex.: Aventura" [disabled]="salvando()" [attr.aria-invalid]="erroCadastro() ? true : null"
+          aria-describedby="erro-cadastro">
+        <button type="submit" [disabled]="form.invalid || !nome.trim() || salvando()">
+          {{ salvando() ? 'Salvando...' : '+ Adicionar categoria' }}
+        </button>
+      </div>
+      <p id="erro-cadastro" class="erro" role="alert">{{ erroCadastro() }}</p>
+      @if (sucesso()) { <p class="sucesso" role="status">{{ sucesso() }}</p> }
+    </form>
+  </section>
+
+  <section class="listagem" aria-label="Categorias cadastradas" [attr.aria-busy]="carregando()">
+    @if (erroLista()) {
+      <p class="erro" role="alert">{{ erroLista() }}</p>
+      <button type="button" (click)="carregar()">Tentar novamente</button>
+    } @else {
+      <table>
+        <thead><tr><th scope="col">ID</th><th scope="col">Categoria</th></tr></thead>
+        <tbody>
+          @if (carregando()) {
+            <tr><td colspan="2" role="status">Carregando categorias...</td></tr>
+          } @else {
+            @for (categoria of categorias(); track categoria.id) {
+              <tr><td>{{ categoria.id }}</td><td>{{ categoria.name }}</td></tr>
+            } @empty {
+              <tr><td colspan="2">Nenhuma categoria cadastrada.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>

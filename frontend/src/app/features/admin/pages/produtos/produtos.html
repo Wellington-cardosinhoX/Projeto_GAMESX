@@ -14,94 +14,70 @@
         </button>
       </form>
    
-      <section class="tabela-wrapper">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th>Imagem</th>
-              <th>Produto</th>
-              <th>SKU</th>
-              <th>Categoria</th>
-              <th>Preço</th>
-              <th>Status</th>
-              <th>Editar</th>
-              <th>Deletar</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (carregando()) {
-              <tr class="tabela__loading" aria-hidden="true">
-                <td colspan="8">
-                  <span class="tabela__loading-indicador"><span class="tabela__loading-orbita"></span><span class="tabela__loading-ponto"></span></span>
-                  <span class="tabela__loading-texto">Buscando jogos no Ngonit<span class="tabela__loading-pulso">...</span></span>
-                  <span class="tabela__loading-legenda">Preparando seu catálogo</span>
-                </td>
-              </tr>
-              @for (linha of [1, 2, 3, 4]; track linha) {
-                <tr class="tabela__skeleton" aria-hidden="true">
-                  <td><span class="skeleton skeleton--capa"></span></td>
-                  <td><span class="skeleton skeleton--texto"></span></td>
-                  <td><span class="skeleton skeleton--curto"></span></td>
-                  <td><span class="skeleton skeleton--medio"></span></td>
-                  <td><span class="skeleton skeleton--curto"></span></td>
-                  <td><span class="skeleton skeleton--status"></span></td>
-                  <td><span class="skeleton skeleton--acao"></span></td>
-                  <td><span class="skeleton skeleton--acao"></span></td>
-                </tr>
-              }
-            } @else if (produtos().length === 0) {
-              <tr class="tabela__vazia"><td colspan="8">Nenhum produto encontrado.</td></tr>
-            } @else {
+      <section aria-label="Lista de produtos" [attr.aria-busy]="carregando()">
+        @if (carregando()) {
+          <p class="produtos__mensagem" role="status">Carregando jogos...</p>
+          <div class="produtos-grid" aria-hidden="true">
+            @for (linha of [1, 2, 3, 4]; track linha) {
+              <div class="produto-card produto-card--skeleton">
+                <div class="produto-card__skeleton-capa"></div>
+                <div class="produto-card__conteudo"><span></span><span></span><span></span></div>
+              </div>
+            }
+          </div>
+        } @else if (produtos().length === 0) {
+          <p class="produtos__mensagem" role="status">Nenhum produto encontrado.</p>
+        } @else {
+          <div class="produtos-grid">
             @for (produto of produtos(); track produto.id) {
-              <tr>
-                <td>
+              <article class="produto-card" [attr.aria-labelledby]="'produto-' + produto.id">
+                <div class="produto-card__capa">
                   @if (produto.coverUrl) {
-                    <img class="seletor-imagem__preview" [src]="produto.coverUrl" [alt]="'Capa de ' + produto.name">
+                    <img [src]="produto.coverUrl" [alt]="'Capa de ' + produto.name" loading="lazy">
                   } @else {
-                    <span class="produto-sem-imagem" aria-label="Produto sem imagem">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <div class="produto-card__sem-imagem">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="3"></rect>
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <path d="m21 15-5-5L5 21"></path>
                       </svg>
-                      <small>Sem imagem</small>
-                    </span>
+                      <span>Sem imagem</span>
+                    </div>
                   }
-                </td>
-                <td>{{ produto.name }}</td>
-                <td>{{ produto.sku }}</td>
-                <td>{{ produto.category }}</td>
-                <td>{{ produto.price | currency:'BRL' }}</td>
-                <td>
-                  <span class="status"
-                        [class.status--ativo]="produto.status === 'ativo'"
-                        [class.status--inativo]="produto.status === 'inativo'">
+                  <span class="status produto-card__status"
+                    [class.status--ativo]="produto.status === 'ativo'"
+                    [class.status--inativo]="produto.status === 'inativo'">
                     {{ produto.status === 'ativo' ? 'Ativo' : 'Inativo' }}
                   </span>
-                </td>
-                <td>
-                  <button class="icone icone--editar" type="button" (click)="editar(produto)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                  </svg>
+                </div>
+                <div class="produto-card__conteudo">
+                  <p class="produto-card__categoria">{{ produto.category || 'Sem categoria' }}</p>
+                  <h2 [id]="'produto-' + produto.id">{{ produto.name }}</h2>
+                  <p class="produto-card__sku">SKU: {{ produto.sku }}</p>
+                  <p class="produto-card__preco">{{ produto.price | currency:'BRL' }}</p>
+                </div>
+                <footer class="produto-card__acoes">
+                  <button class="produto-card__editar" type="button" (click)="editar(produto)" [attr.aria-label]="'Editar ' + produto.name">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Editar
                   </button>
-                </td>
-                <td>
-                  <button class="icone icone--deletar" type="button" (click)="deletar(produto)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                    <path d="M10 11v6M14 11v6"></path>
-                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                  </svg>
+                  <button class="produto-card__excluir" type="button" (click)="deletar(produto)" [attr.aria-label]="'Excluir ' + produto.name">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                      <path d="M10 11v6M14 11v6"></path>
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                    Excluir
                   </button>
-                </td>
-              </tr>
+                </footer>
+              </article>
             }
-            }
-          </tbody>
-        </table>
+          </div>
+        }
       </section>
 
  </div>
