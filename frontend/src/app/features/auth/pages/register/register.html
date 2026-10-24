@@ -37,6 +37,7 @@
       </div>
     </section>
 
+
     <!-- Painel do formulário -->
     <section
       class="register-panel"
@@ -73,9 +74,38 @@
           </p>
         </header>
 
+
+        
+    @if (erros['email']) { <p class="register-form__erro" role="alert">{{ erros['email'][0] }}</p> }
+@if (erros['password']) { <p class="register-form__erro" role="alert">{{ erros['password'][0] }}</p> }
+@if (erroGeral) { <p class="register-form__erro" role="alert">{{ erroGeral }}</p> }
+
+
         <!-- Defina action com o endpoint real de cadastro -->
-        <form class="register-form" method="post">
+        <form class="register-form" (ngSubmit)="efetuarCadastro()">
           <div class="register-form__fields">
+
+            <!-- Nome -->
+            <div class="register-field">
+              <div class="register-field__heading">
+                <label for="register-name" class="register-field__label">
+                  Nome
+                </label>
+              </div>
+
+              <div class="register-field__control">
+                <input
+                  id="register-name"
+                  class="register-field__input"
+                  type="text"
+                  name="name"
+                  [(ngModel)]="name"
+                  placeholder="Seu nome"
+                  autocomplete="name"
+                  required
+                >
+              </div>
+            </div>
 
             <!-- E-mail -->
             <div class="register-field register-field--email">
@@ -110,6 +140,7 @@
                   class="register-field__input"
                   type="email"
                   name="email"
+                  [(ngModel)]="email"
                   placeholder="v.cybernetic@gamex.games"
                   autocomplete="email"
                   autocapitalize="none"
@@ -148,6 +179,7 @@
                   class="register-field__input"
                   type="password"
                   name="password"
+                  [(ngModel)]="password"
                   placeholder="supersecurepassword123"
                   autocomplete="new-password"
                   required
@@ -175,6 +207,28 @@
                        s3 7 10 7a10.5 10.5 0 0 0 5.39-1.61"
                   ></path>
                 </svg>
+              </div>
+            </div>
+
+            <!-- Confirmar senha -->
+            <div class="register-field">
+              <div class="register-field__heading">
+                <label for="register-password-confirmation" class="register-field__label">
+                  Confirmar senha
+                </label>
+              </div>
+
+              <div class="register-field__control">
+                <input
+                  id="register-password-confirmation"
+                  class="register-field__input"
+                  type="password"
+                  name="passwordConfirmation"
+                  [(ngModel)]="passwordConfirmation"
+                  placeholder="Repita sua senha"
+                  autocomplete="new-password"
+                  required
+                >
               </div>
             </div>
 

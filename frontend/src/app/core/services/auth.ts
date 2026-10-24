@@ -22,6 +22,25 @@ export class Auth {
   isLoggedIn = computed(() => !!this.token());
   isAdmin = computed(() => this.user()?.role === 'admin');
 
+
+  register(name: string, email: string, password: string, passwordConfirmation: string) {
+  return this.http
+    .post<{ token: string; user: AuthUser }>(`${this.api}/register`, {
+      name,
+      email,
+      password,
+      password_confirmation: passwordConfirmation,
+    })
+    .pipe(tap((res) => this.saveSession(res)));
+  }
+
+  private saveSession(res: { token: string; user: AuthUser }) {
+    localStorage.setItem('token', res.token);
+    localStorage.setItem('user', JSON.stringify(res.user));
+    this.token.set(res.token);
+    this.user.set(res.user);
+  }
+
   login(email: string, password: string) {
     return this.http
       .post<{ token: string; user: AuthUser }>(`${this.api}/login`, { email, password })
