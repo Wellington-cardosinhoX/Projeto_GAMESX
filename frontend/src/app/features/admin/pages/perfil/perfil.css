@@ -1,0 +1,426 @@
+:host {
+  display: block;
+  color: #edf2fa;
+  font-family: var(--font-heading);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+.profile {
+  margin: auto;
+  padding: 32px 24px 60px;
+}
+
+.profile__header {
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  color: #91a5c2;
+}
+
+h1 {
+  margin: 6px 0 10px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+p {
+  margin: 0;
+  color: #9aaac1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profile__layout {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  align-items: start;
+  width: 100%;
+}
+
+.profile__summary_top {
+    display: flex;
+    align-items: center;
+    gap: 10px   ;
+}
+
+.profile__action {
+    display: flex;
+    flex-direction: column;
+}
+
+
+.profile__summary {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+}
+
+.profile__avatar,
+.photo-placeholder {
+  display: grid;
+  place-items: center;
+  background: #24344d;
+  color: #cbd9ec;
+  border: 1px solid #3b4d68;
+  border-radius: 12px;
+}
+
+.profile__avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 24px;
+    }
+
+.role {
+  display: block;
+  color: #91a5c2;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.profile__sections {
+  display: grid;
+  gap: 4px;
+  margin: 28px 0 20px;
+}
+
+.profile__sections a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  font-size: 12px;
+  color: #bdcce0;
+  text-decoration: none;
+}
+
+.profile__sections a:hover {
+  color: #8fb5ff;
+}
+
+.profile__sections span {
+  color: #6c809e;
+}
+
+.summary-note {
+  border-top: 1px solid #253248;
+  padding-top: 18px;
+  font-size: 12px;
+}
+
+
+.profile__content {
+  width: 100%;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.panel {
+  border: 1px solid #253248;
+  background: #0b1422;
+  border-radius: 8px;
+  overflow: hidden;
+  scroll-margin-top: 24px;
+  width: 100%;
+}
+
+.panel__header {
+  padding: 22px 24px;
+  border-bottom: 1px solid #253248;
+}
+
+.panel__header p {
+  margin-top: 6px;
+}
+
+.panel__body {
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.panel__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px;
+  border-top: 1px solid #253248;
+}
+
+/* ---------- Foto ---------- */
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.photo-placeholder {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.hint {
+  color: #8497b2;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+/* ---------- Formulários ---------- */
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #bfccdf;
+  font-size: 12px;
+}
+
+.optional {
+  font-size: 10px;
+  color: #8193ac;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  font-size: 12px;
+  border-radius: 5px;
+}
+
+input:not([type="checkbox"]),
+select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #2d3c53;
+  padding: 10px 12px;
+  background: #101c2e;
+  color: #edf2fa;
+}
+
+input::placeholder {
+  color: #71849f;
+}
+
+/* ---------- Botões ---------- */
+
+button {
+  min-height: 36px;
+  border: 1px solid #34445e;
+  padding: 8px 13px;
+  background: #152238;
+  color: #dce6f5;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover {
+  background: #21344f;
+}
+
+.primary {
+  background: #5b8dff;
+  border-color: #5b8dff;
+  color: #071329;
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: #80a6ff;
+}
+
+.danger {
+  color: #e6b1b1;
+  border-color: #5c3c48;
+  background: transparent;
+}
+
+/* ---------- Foco (acessibilidade) ---------- */
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #91b5ff;
+  outline-offset: 3px;
+}
+
+/* ---------- Informações da conta ---------- */
+
+.account-info {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  border-top: 1px solid #253248;
+  margin: 0;
+  padding-top: 20px;
+  font-size: 11px;
+}
+
+dt {
+  color: #8497b2;
+  margin-bottom: 6px;
+}
+
+dd {
+  margin: 0;
+  color: #c1cfe2;
+}
+
+/* ---------- Configurações ---------- */
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid #253248;
+  padding-top: 20px;
+}
+
+.setting p {
+  font-size: 12px;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+legend {
+  font-size: 12px;
+  color: #bfccdf;
+  margin-bottom: 16px;
+}
+
+.checkbox-row {
+  flex-direction: row;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 18px;
+  cursor: pointer;
+}
+
+.checkbox-row:last-child {
+  margin-bottom: 0;
+}
+
+.checkbox-row input {
+  accent-color: #5b8dff;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+}
+
+.checkbox-row strong {
+  display: block;
+  font-weight: 500;
+}
+
+.checkbox-row small {
+  display: block;
+  margin-top: 5px;
+  color: #8497b2;
+  line-height: 1.5;
+}
+
+/* ---------- Sessões ---------- */
+
+.sessions-empty {
+  padding: 12px;
+  text-align: center;
+}
+
+.sessions-empty svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 12px;
+  fill: none;
+  stroke: #7085a5;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sessions-empty p {
+  font-size: 12px;
+}
+
+/* ---------- Exibição opcional do perfil ---------- */
+
+.profile-display-optional {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 1000px) {
+  .profile__layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .profile__sections {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+    margin: 16px 0;
+  }
+
+  .summary-note {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .profile {
+    padding: 24px 0;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel__body,
+  .panel__header {
+    padding: 18px;
+  }
+
+  .setting {
+    align-items: start;
+    flex-direction: column;
+  }
+}

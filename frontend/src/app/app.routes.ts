@@ -24,6 +24,8 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'produtos', component: Produtos },
       { path: 'categorias', component: Categorias },
+      { path: 'usuarios', loadComponent: () => import('./features/admin/pages/usuarios/usuarios').then(m => m.Usuarios) },
+      { path: 'perfil', loadComponent: () => import('./features/admin/pages/perfil/perfil').then(m => m.Perfil) },
     ],
   },
   {

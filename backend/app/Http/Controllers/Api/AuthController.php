@@ -22,7 +22,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'E-mail ou senha inválidos.'], 422);
         }
 
-        if ($user->status === 'bloqueado') {
+        if ($user->status !== 'ativo') {
             return response()->json(['message' => 'Conta bloqueada.'], 403);
         }
 

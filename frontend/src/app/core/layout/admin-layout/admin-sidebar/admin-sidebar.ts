@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Auth } from '../../../services/auth';
 import { RouterLink, RouterLinkActive } from '@angular/router'
 
 
@@ -8,4 +9,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router'
   styleUrl: './admin-sidebar.css',
   templateUrl: './admin-sidebar.html',
 })
-export class AdminSidebar {}
+export class AdminSidebar {
+  private auth = inject(Auth);
+
+  logout() {
+    this.auth.logout();
+  }
+}

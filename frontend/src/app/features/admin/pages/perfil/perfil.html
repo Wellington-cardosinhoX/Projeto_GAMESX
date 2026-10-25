@@ -1,0 +1,112 @@
+<main class="profile" aria-labelledby="profile-title">
+  <header class="profile__header">
+    <p class="eyebrow">Minha conta</p>
+    <h1 id="profile-title">Meu perfil</h1>
+    <p>Suas informações pessoais, segurança e preferências do painel.</p>
+  </header>
+
+  <div class="profile__layout">
+    <aside class="profile__summary" aria-label="Resumo do perfil">
+      <div class="profile__summary_top">
+        <div class="profile__avatar" aria-hidden="true">A</div>
+        <div class="profile__action">
+          <h2>Administrador</h2>
+          <span class="role">Acesso administrativo</span>
+        </div>
+      </div>
+<!--       
+      <nav class="profile__sections" aria-label="Seções do perfil">
+        <a href="#personal">Informações pessoais <span aria-hidden="true">↗</span></a>
+        <a href="#security">Senha e segurança <span aria-hidden="true">↗</span></a>
+        <a href="#preferences">Preferências <span aria-hidden="true">↗</span></a>
+        <a href="#sessions">Sessões e acessos <span aria-hidden="true">↗</span></a>
+      </nav>
+      <p class="summary-note">Mantenha seu e-mail atualizado para receber avisos e recuperar o acesso à conta.</p> -->
+    </aside>
+
+    <div class="profile__content">
+      <!-- Estrutura visual: conectar os campos e ações à API ao implementar o perfil. -->
+      <section class="panel" id="personal" aria-labelledby="personal-title">
+        <header class="panel__header"><h2 id="personal-title">Informações pessoais</h2><p>Como você aparece no painel e recebe nossos contatos.</p></header>
+        <div class="panel__body">
+          <div class="photo-row"><span class="photo-placeholder" aria-hidden="true">A</span><div><button type="button">Alterar foto</button><p class="hint">JPG ou PNG. Recomendado: 400 × 400 px.</p></div></div>
+          <div class="field-grid">
+
+            <label for="profile-name">
+              Nome completo 
+              <input id="profile-name" name="name" autocomplete="name" placeholder="Seu nome completo">
+            </label>
+
+            <label for="profile-display-name">
+              <div class="profile-display-optional">
+                Nome de exibição 
+                <span class="optional">Opcional</span>
+              </div>
+              <input id="profile-display-name" name="display_name" autocomplete="nickname" placeholder="Como prefere ser chamado">
+            </label>
+
+            <label for="profile-email">
+              E-mail
+              <input id="profile-email" name="email" type="email" autocomplete="email" placeholder="Seu e-mail de acesso">
+            </label>
+
+            <label for="profile-phone">
+              <div class="profile-display-optional">
+                Telefone 
+                <span class="optional">Opcional</span>
+              </div>
+              <input id="profile-phone" name="phone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000">
+            </label>
+          </div>
+          <dl class="account-info">
+            <div>
+              <dt>Perfil de acesso</dt>
+              <dd>Administrador</dd>
+            </div>
+          </dl>
+        </div>
+        <footer class="panel__footer"><button class="primary" type="button">Salvar informações</button></footer>
+      </section>
+
+      <section class="panel" id="security" aria-labelledby="security-title">
+        <header class="panel__header"><h2 id="security-title">Senha e segurança</h2><p>Proteja o acesso à sua conta administrativa.</p></header>
+        <div class="panel__body">
+          <label for="current-password">Senha atual<input id="current-password" name="current_password" type="password" autocomplete="current-password" placeholder="Digite sua senha atual"></label>
+          <div class="field-grid">
+            <label for="new-password">Nova senha<input id="new-password" name="password" type="password" autocomplete="new-password" placeholder="Crie uma nova senha" aria-describedby="password-hint"></label>
+            <label for="confirm-password">Confirmar nova senha<input id="confirm-password" name="password_confirmation" type="password" autocomplete="new-password" placeholder="Repita a nova senha"></label>
+          </div>
+          <p class="hint" id="password-hint">Use pelo menos 8 caracteres. Combine letras, números e símbolos.</p>
+        </div>
+        <footer class="panel__footer"><button class="primary" type="button">Atualizar senha</button></footer>
+      </section>
+
+<!-- 
+      <section class="panel" id="preferences" aria-labelledby="preferences-title">
+        <header class="panel__header"><h2 id="preferences-title">Preferências</h2><p>Ajuste as comunicações e a apresentação do painel.</p></header>
+        <div class="panel__body">
+          <div class="field-grid">
+            <label for="profile-language">Idioma<select id="profile-language" name="language"><option>Português (Brasil)</option><option>English</option><option>Español</option></select></label>
+            <label for="profile-timezone">Fuso horário<select id="profile-timezone" name="timezone"><option value="America/Sao_Paulo">Brasília — America/Sao_Paulo</option><option value="America/Manaus">Manaus — America/Manaus</option><option value="America/Rio_Branco">Rio Branco — America/Rio_Branco</option></select></label>
+          </div>
+          <fieldset><legend>Notificações por e-mail</legend>
+            <label class="checkbox-row"><input name="notify_orders" type="checkbox"><span><strong>Novos pedidos</strong><small>Acompanhe as novas compras da loja.</small></span></label>
+            <label class="checkbox-row"><input name="notify_users" type="checkbox"><span><strong>Novos usuários</strong><small>Receba um aviso quando alguém se cadastrar.</small></span></label>
+            <label class="checkbox-row"><input name="notify_security" type="checkbox"><span><strong>Alertas de segurança</strong><small>Saiba sobre novos acessos e alterações na conta.</small></span></label>
+          </fieldset>
+        </div>
+        <footer class="panel__footer"><button class="primary" type="button">Salvar preferências</button></footer>
+      </section> -->
+
+
+      <section class="panel" id="sessions" aria-labelledby="sessions-title">
+        <header class="panel__header"><h2 id="sessions-title">Sessões e acessos</h2><p>Consulte os dispositivos com acesso à sua conta.</p></header>
+        <div class="panel__body">
+          <!-- Substituir o estado vazio pela lista real de sessões. -->
+          <div class="sessions-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Nenhuma sessão para exibir</h3><p>Os dispositivos e os últimos acessos aparecerão aqui.</p></div>
+          <div class="setting"><div><h3>Encerrar outras sessões</h3><p>Desconecte sua conta dos demais dispositivos.</p></div><button class="danger" type="button">Encerrar sessões</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
