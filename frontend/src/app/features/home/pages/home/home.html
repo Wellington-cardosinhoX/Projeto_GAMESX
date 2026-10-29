@@ -28,58 +28,44 @@
       </defs>
     </svg>
   
-    <section class="home-hero" aria-labelledby="home-hero-title">
-      <div class="home-container home-hero__layout">
-        <div class="home-hero__content">
-          <div class="home-hero__heading">
-            <p class="home-system">
-              [DTS_DETECTED] GAMES
-            </p>
-  
-            <h1 id="home-hero-title" class="home-hero__title">
-              GTA 6
-            </h1>
-          </div>
-  
-          <p class="home-hero__description">
-            Viva a obra prima lendária mais aguardadade de todos os tempos.
-            Edição definitiva
-          </p>
-  
-          <div class="home-hero__actions">
-            <a class="home-button home-button--primary" href="#">
-              Comprar agora
-            </a>
-  
-            <a class="home-button home-button--secondary" href="#">
-              Ver Gameplay
-            </a>
-          </div>
-        </div>
-  
-        <aside class="home-preorder home-corners" aria-label="Pré-venda de GTA 6">
-          <p class="home-preorder__label">PRE-ORDEM ATIVA</p>
-  
-          <div class="home-preorder__summary">
-            <p class="home-preorder__price">R$ 450,00</p>
-            <p class="home-preorder__release">
-              Lançamento global em 19 de Novembro
-            </p>
-          </div>
-  
-          <div class="home-preorder__bonuses">
-            <p class="home-preorder__bonus-label">
-              BÔNUS DE PRÉ-VENDA INCLUÍDO:
-            </p>
-  
-            <ul class="home-preorder__bonus-list">
-              <li>Pacote Deluxe</li>
-              <li>Trilha Sonora Digital em Alta Resolução</li>
-            </ul>
-          </div>
-        </aside>
-  
+    <section class="home-hero" aria-label="Jogos em destaque" aria-roledescription="carrossel" (mouseenter)="heroHovered.set(true)" (mouseleave)="heroHovered.set(false)" (focusin)="pauseHeroOnFocus($event)">
+      <div class="home-hero__backdrops" aria-hidden="true">
+        @for (product of heroProducts(); track product.id; let i = $index) {
+          <img class="home-hero__backdrop" [class.is-active]="heroIndex() === i" [src]="product.coverUrl" alt="" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'">
+        }
       </div>
+      @if (heroProduct(); as product) {
+        <div class="home-container home-hero__layout" aria-live="off">
+          <div class="home-hero__content">
+            <div class="home-hero__heading">
+              <p class="home-system">EM DESTAQUE · {{ product.category || 'GAMESX' }}</p>
+              <h1 class="home-hero__title">{{ product.name }}</h1>
+            </div>
+            <p class="home-hero__description">{{ product.description || 'Descubra seu próximo jogo no catálogo GamesX.' }}</p>
+            <div class="home-hero__actions">
+              <a class="home-button home-button--primary" routerLink="/categorias">Explorar catálogo</a>
+            </div>
+          </div>
+          <aside class="home-preorder home-corners" [attr.aria-label]="'Preço de ' + product.name">
+            <p class="home-preorder__label">DISPONÍVEL NO CATÁLOGO</p>
+            <div class="home-preorder__summary"><p class="home-preorder__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p><p class="home-preorder__release">{{ product.category }}</p></div>
+          </aside>
+        </div>
+        @if (heroProducts().length > 1) {
+          <div class="home-container home-hero__controls" aria-label="Controles do banner">
+            <button class="home-icon-button" type="button" (click)="previousHero()" aria-label="Destaque anterior"><svg class="home-icon" aria-hidden="true"><use href="#home-icon-arrow-left"></use></svg></button>
+            <div class="home-hero__dots">
+              @for (slide of heroProducts(); track slide.id; let i = $index) {
+                <button class="home-hero__dot" [class.is-active]="heroIndex() === i" [attr.aria-current]="heroIndex() === i ? 'true' : null" [attr.aria-label]="'Mostrar ' + slide.name" type="button" (click)="selectHero(i)"></button>
+              }
+            </div>
+            <button class="home-icon-button" type="button" (click)="nextHero()" aria-label="Próximo destaque"><svg class="home-icon" aria-hidden="true"><use href="#home-icon-arrow-right"></use></svg></button>
+            <button class="home-hero__pause home-button home-button--secondary" type="button" [attr.aria-pressed]="heroPaused()" (click)="heroPaused.set(!heroPaused())">{{ heroPaused() ? 'Reproduzir' : 'Pausar' }}</button>
+          </div>
+        }
+      } @else {
+        <div class="home-container home-hero__layout"><div class="home-hero__content"><p class="home-system">BEM-VINDO À GAMESX</p><h1 class="home-hero__title">Seu próximo jogo começa aqui.</h1><p class="home-hero__description">Explore os títulos disponíveis e encontre sua próxima aventura.</p><a class="home-button home-button--primary" routerLink="/categorias">Explorar catálogo</a></div></div>
+      }
     </section>
   
     <!-- =========================
@@ -94,11 +80,11 @@
         <div class="home-section__heading-row">
           <div class="home-section__heading">
             <p class="home-system">
-              [LIVE_BREACH] TENDÊNCIAS DO DIA
+              MAIS VENDIDOS NOS ÚLTIMOS 30 DIAS
             </p>
   
             <h2 id="home-trending-title" class="home-section__title">
-              JOGOS POPULARES HOJE
+              JOGOS POPULARES
             </h2>
           </div>
   
@@ -106,7 +92,7 @@
             <button
               class="home-icon-button"
               type="button"
-              aria-label="Jogos anteriores"
+              aria-label="Jogos anteriores" (click)="previousPopular()" [disabled]="loadingPopular() || popularError() || popularPage() === 0"
             >
               <svg class="home-icon" aria-hidden="true">
                 <use href="#home-icon-arrow-left"></use>
@@ -116,7 +102,7 @@
             <button
               class="home-icon-button"
               type="button"
-              aria-label="Próximos jogos"
+              aria-label="Próximos jogos" (click)="nextPopular()" [disabled]="loadingPopular() || popularError() || !hasNextPopular()"
             >
               <svg class="home-icon" aria-hidden="true">
                 <use href="#home-icon-arrow-right"></use>
@@ -125,95 +111,28 @@
           </div>
         </div>
   
-        <div class="home-products">
-  
-          <!-- Midnightclub -->
-          <article class="home-product">
-            <div class="home-product__media">
-              <span class="home-product__badge">POPULAR</span>
-            </div>
-  
-            <div class="home-product__info">
-              <div class="home-product__heading">
-                <p class="home-product__publisher">ROCKSTAR</p>
-                <h3 class="home-product__title">Midnightclub</h3>
-              </div>
-  
-              <div class="home-product__details">
-                <span class="home-product__rating" aria-label="Avaliação: 4.9">
-                  <svg class="home-icon home-icon--star" aria-hidden="true">
-                    <use href="#home-icon-star"></use>
-                  </svg>
-                  4.9
-                </span>
-  
-                <p class="home-product__price">R$ 59.90</p>
-              </div>
-  
-              <button class="home-product__buy" type="button">
-                ADICIONAR AO CARRINHO
-              </button>
-            </div>
-          </article>
-  
-          <!-- Call of Duty -->
-          <article class="home-product">
-            <div class="home-product__media">
-              <span class="home-product__badge">DESTAQUE</span>
-            </div>
-  
-            <div class="home-product__info">
-              <div class="home-product__heading">
-                <p class="home-product__publisher">Activision Blizzard</p>
-                <h3 class="home-product__title">Call of Duty</h3>
-              </div>
-  
-              <div class="home-product__details">
-                <span class="home-product__rating" aria-label="Avaliação: 4.7">
-                  <svg class="home-icon home-icon--star" aria-hidden="true">
-                    <use href="#home-icon-star"></use>
-                  </svg>
-                  4.7
-                </span>
-  
-                <p class="home-product__price">R$ 49.99</p>
-              </div>
-  
-              <button class="home-product__buy" type="button">
-                ADICIONAR AO CARRINHO
-              </button>
-            </div>
-          </article>
-  
-          <!-- Wolverine -->
-          <article class="home-product">
-            <div class="home-product__media">
-              <span class="home-product__badge">RECOMENDADO</span>
-            </div>
-  
-            <div class="home-product__info">
-              <div class="home-product__heading">
-                <p class="home-product__publisher">Insomniac Games</p>
-                <h3 class="home-product__title">Wolverine</h3>
-              </div>
-  
-              <div class="home-product__details">
-                <span class="home-product__rating" aria-label="Avaliação: 4.8">
-                  <svg class="home-icon home-icon--star" aria-hidden="true">
-                    <use href="#home-icon-star"></use>
-                  </svg>
-                  4.8
-                </span>
-  
-                <p class="home-product__price">R$ 399.90</p>
-              </div>
-  
-              <button class="home-product__buy" type="button">
-                ADICIONAR AO CARRINHO
-              </button>
-            </div>
-          </article>
-  
+        <div class="home-products" [class.home-products--previous]="popularDirection() === 'previous'" [attr.aria-busy]="loadingPopular()" aria-live="polite">
+          @if (loadingPopular()) {
+            <p class="home-products__message" role="status">Carregando jogos…</p>
+          } @else if (popularError()) {
+            <div class="home-products__message" role="alert"><p>Não foi possível carregar os jogos.</p><button class="home-button home-button--secondary" type="button" (click)="loadPopular()">Tentar novamente</button></div>
+          } @else {
+            @for (product of visiblePopular(); track product.id) {
+              <article class="home-product">
+                <div class="home-product__media">
+                  @if (product.coverUrl) { <img [src]="product.coverUrl" [alt]="product.name" loading="lazy"> } @else { <span class="home-product__no-image">Imagem indisponível</span> }
+                  <span class="home-product__badge">{{ product.recentSales > 0 ? 'POPULAR' : 'NO CATÁLOGO' }}</span>
+                </div>
+                <div class="home-product__info">
+                  <div class="home-product__heading"><p class="home-product__publisher">{{ product.category }}</p><h3 class="home-product__title">{{ product.name }}</h3></div>
+                  <div class="home-product__details"><p class="home-product__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p></div>
+                  <button class="home-product__buy" type="button" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'">ADICIONAR AO CARRINHO</button>
+                </div>
+              </article>
+            } @empty {
+              <p class="home-products__message">Nenhum jogo disponível no momento.</p>
+            }
+          }
         </div>
       </div>
     </section>
@@ -237,68 +156,28 @@
           </h2>
         </div>
   
-        <div class="home-categories__grid">
-  
-          <a class="home-category home-corners" href="#">
-            <div class="home-category__heading">
-              <h3 class="home-category__title">LUTA</h3>
-              <p class="home-category__count">1,240 TITULOS DETECTADOS</p>
-            </div>
-  
-            <span class="home-category__link">
-              EXPLORAR CATEGORIA
-              <svg class="home-icon" aria-hidden="true">
-                <use href="#home-icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-  
-          <a class="home-category home-corners" href="#">
-            <div class="home-category__heading">
-              <h3 class="home-category__title">ROYALE</h3>
-              <p class="home-category__count">485 TITULOS DETECTADOS</p>
-            </div>
-  
-            <span class="home-category__link">
-              EXPLORAR CATEGORIA
-              <svg class="home-icon" aria-hidden="true">
-                <use href="#home-icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-  
-          <a class="home-category home-corners" href="#">
-            <div class="home-category__heading">
-              <h3 class="home-category__title">FUTEBOL</h3>
-              <p class="home-category__count">290 TITULOS DETECTADOS</p>
-            </div>
-  
-            <span class="home-category__link">
-              EXPLORAR CATEGORIA
-              <svg class="home-icon" aria-hidden="true">
-                <use href="#home-icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-  
-          <a class="home-category home-corners" href="#">
-            <div class="home-category__heading">
-              <h3 class="home-category__title">GIFT CARDS</h3>
-              <p class="home-category__count">80 TITULOS DETECTADOS</p>
-            </div>
-  
-            <span class="home-category__link">
-              EXPLORAR CATEGORIA
-              <svg class="home-icon" aria-hidden="true">
-                <use href="#home-icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-  
+        <div class="home-categories__grid" [attr.aria-busy]="loadingCategories()">
+          @if (loadingCategories()) {
+            <p role="status">Carregando categorias…</p>
+          } @else if (categoriesError()) {
+            <div role="alert"><p>Não foi possível carregar as categorias.</p><button class="home-button home-button--secondary" type="button" (click)="loadCategories()">Tentar novamente</button></div>
+          } @else {
+            @for (category of categories(); track category.id) {
+              <a class="home-category home-corners" routerLink="/categorias" [queryParams]="{ categoria: category.slug }">
+                <div class="home-category__heading">
+                  <h3 class="home-category__title">{{ category.name }}</h3>
+                  <p class="home-category__count">{{ category.products_count }} {{ category.products_count === 1 ? 'TÍTULO DISPONÍVEL' : 'TÍTULOS DISPONÍVEIS' }}</p>
+                </div>
+                <span class="home-category__link">EXPLORAR CATEGORIA<svg class="home-icon" aria-hidden="true"><use href="#home-icon-arrow-right"></use></svg></span>
+              </a>
+            } @empty {
+              <p>Nenhuma categoria disponível no momento.</p>
+            }
+          }
         </div>
       </div>
     </section>
-  
+
     <!-- =========================
          AQUISIÇÕES E MAIS VENDIDOS
          ========================= -->

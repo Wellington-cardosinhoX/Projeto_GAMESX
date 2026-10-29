@@ -28,6 +28,7 @@ export class Produtos implements OnInit {
   excluindo = false;
   termo = '';
   erros: Record<string, string[]> = {};
+  erroSalvar = '';
 
   novoProduto = this.produtoVazio();
   imagemArquivo: File | null = null;
@@ -38,6 +39,7 @@ export class Produtos implements OnInit {
   }
 
   fecharModal() {
+    this.erroSalvar = '';
     this.modalAberto = false;
     this.editingId = null;
     this.novoProduto = this.produtoVazio();
@@ -67,6 +69,7 @@ export class Produtos implements OnInit {
   }
 
   abrirModal() {
+    this.erroSalvar = '';
     this.editingId = null;
     this.novoProduto = this.produtoVazio();
     this.imagemArquivo = null;
@@ -76,6 +79,7 @@ export class Produtos implements OnInit {
   }
 
   editar(p: Product) {
+    this.erroSalvar = '';
     this.editingId = p.id;
     this.novoProduto = { name: p.name, sku: p.sku, price: p.price, status: p.status, categoryId: p.categoryId };
     this.imagemArquivo = null;
@@ -91,6 +95,8 @@ export class Produtos implements OnInit {
   }
 
   adicionarProduto() {
+    this.erroSalvar = '';
+    this.erros = {};
     const form = new FormData();
     form.append('name', this.novoProduto.name);
     form.append('sku', this.novoProduto.sku);
@@ -105,7 +111,12 @@ export class Produtos implements OnInit {
 
     req.subscribe({
       next: () => { this.carregar(); this.fecharModal(); },
-      error: (err) => this.erros = err.error?.errors ?? {},
+      error: (err) => {
+        this.erros = err.error?.errors ?? {};
+        if (Object.keys(this.erros).length === 0) {
+          this.erroSalvar = 'Não foi possível salvar o produto. Tente novamente.';
+        }
+      },
     });
   }
 

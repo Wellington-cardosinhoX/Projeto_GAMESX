@@ -1,137 +1,53 @@
 <main class="categorias-page">
-    <div class="about-glow about-glow--left" aria-hidden="true"></div>
-    <div class="about-glow about-glow--right" aria-hidden="true"></div>
-    <div class="about-glow about-glow--bottom" aria-hidden="true"></div>
+  <section class="categoria-hero" aria-labelledby="catalog-title">
+    <div class="categoria-hero__content">
+      <p class="categoria-system-message">EXPLORE O CATÁLOGO</p>
+      <h1 id="catalog-title" class="categoria-title">Categorias</h1>
+      <p class="categoria-hero__description">Encontre seu próximo jogo. Escolha uma categoria para explorar os títulos disponíveis.</p>
+    </div>
+  </section>
 
-    <section class="categoria-hero">
-        <div class="categoria-hero__content">
-            <p class="categoria-system-message">[NET_MAP] ROTEAMENTO POR SEÇÃO</p>
+  <nav class="categoria-filter" aria-label="Filtrar produtos por categoria">
+    <div class="categoria-filter__group">
+      <a class="btn filter" [class.button-primary]="!selected()" [attr.aria-current]="!selected() ? 'true' : null" routerLink="/categorias">Todos os produtos</a>
+      @for (category of categories(); track category.id) {
+        <a class="btn filter" [class.button-primary]="selected() === category.slug" [attr.aria-current]="selected() === category.slug ? 'true' : null" routerLink="/categorias" [queryParams]="{ categoria: category.slug }">{{ category.name }} <span>({{ category.products_count }})</span></a>
+      }
+    </div>
+    @if (categoriesError()) { <p class="catalog-message" role="alert">Não foi possível carregar as categorias. <button type="button" class="btn filter" (click)="loadCategories()">Tentar novamente</button></p> }
+  </nav>
 
-            <h1 class="categoria-title">Categorias</h1>
-
-            <p class="categoria-hero__description">
-                Explore nosso catálogo completo de jogos e acessórios. Filtre por plataformas de console dedicadas, computadores gamers de elite e ativações de gift cards exclusivos.
-            </p>
-        </div>
-    </section>
-
-    <section class="categoria-filter">
-        <div class="categoria-filter__group">
-            <button class="btn button-primary">TODOS OS PRODUTOS</button>
-            <button class="btn filter">PC</button>
-            <button class="btn filter">CONSOLE</button>
-            <button class="btn filter">ACESSÓRIOS</button>
-            <button class="btn filter">GIFT CARDS</button>
-        </div>
-    </section>
-
-    <section class="cards-container">
-        <div class="card-grid">
-            <div class="card">
-                <div class="card-title">
-                    <span>Acesso Antecipado</span>
-                    <p class="card-title-description">0 Titulos detectados</p>
-                </div>
-                <p class="card-explore">EXPLORAR CATEGORIA</p>
+  <section class="catalog-results" aria-labelledby="results-title" [attr.aria-busy]="loading()">
+    <header class="catalog-heading"><h2 id="results-title">{{ title() }}</h2>@if (!loading() && !error()) { <p role="status">{{ total() }} {{ total() === 1 ? 'produto encontrado' : 'produtos encontrados' }}</p> }</header>
+    @if (loading()) {
+      <p class="catalog-message" role="status">Carregando produtos…</p>
+    } @else if (error()) {
+      <div class="catalog-message" role="alert"><p>{{ error() }}</p><button class="btn filter" type="button" (click)="retry()">Tentar novamente</button></div>
+    } @else {
+      <div class="catalog-grid">
+        @for (product of products(); track product.id) {
+          <article class="catalog-product">
+            <div class="catalog-cover">
+              @if (product.coverUrl) { <img [src]="product.coverUrl" [alt]="product.name" loading="lazy"> } @else { <span>Imagem indisponível</span> }
             </div>
-            <div class="card">
-                <div class="card-title">
-                    <span>Estratégia</span>
-                    <p class="card-title-description">0 Titulos detectados</p>
-                </div>
-                <p class="card-explore">EXPLORAR CATEGORIA</p>
+            <div class="catalog-product-info">
+              <p>{{ product.category }}</p>
+              <h3>{{ product.name }}</h3>
+              <strong>{{ product.price | currency:'BRL':'symbol':'1.2-2' }}</strong>
+              <button class="catalog-product__buy" type="button" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'">ADICIONAR AO CARRINHO</button>
             </div>
-            <div class="card">
-                <div class="card-title">
-                    <span>Romance</span>
-                    <p class="card-title-description">0 Titulos detectados</p>
-                </div>
-                <p class="card-explore">EXPLORAR CATEGORIA</p>
-            </div>
-            <div class="card">
-                <div class="card-title">
-                    <span>Luta</span>
-                    <p class="card-title-description">0 Titulos detectados</p>
-                </div>
-                <p class="card-explore">EXPLORAR CATEGORIA</p>
-            </div>
-            <div class="card">
-                <div class="card-title">
-                    <span>Terror</span>
-                    <p class="card-title-description">0 Titulos detectados</p>
-                </div>
-                <p class="card-explore">EXPLORAR CATEGORIA</p>
-            </div>
-            <div class="card">
-                <div class="card-title">
-                    <span>Guerra</span>
-                    <p class="card-title-description">0 Titulos detectados</p>
-                </div>
-                <p class="card-explore">EXPLORAR CATEGORIA</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="destaques-container">
-        <div class="destaques-title">
-            <p class="destaque-system-message">[LIVE_BREACH] TENDÊNCIAS DO DIA</p>
-            <h2 class="destaque-main-title">NOVOS LANÇAMENTOS DESTACADOS</h2>
-        </div>
-        <div class="destaques-cards-container">
-            <div class="destaque-card">
-                <div class="destaque-badge">POPULAR</div>
-                <div class="image-game"></div>
-                <div class="destaque-footer-card">
-                    <p class="destaque-name">ROCKSTAR GAMES</p>
-                    <span class="destaque-game-name">GTA V</span>
-                    <div class="destaque-star-price">
-                        <div>
-                            <img  class="star-image" src="/assets/img/Star.png" />
-                            <p>4.9</p>
-                        </div>
-                        <p class="price">R$ 59,90</p>
-                    </div>
-                    <div>
-                        <button class="btn filter expand">ADICIONAR AO CARRINHO</button>
-                    </div>
-                </div>
-            </div>
-            <div class="destaque-card">
-                <div class="destaque-badge">POPULAR</div>
-                <div class="image-game"></div>
-                <div class="destaque-footer-card">
-                    <p class="destaque-name">ROCKSTAR GAMES</p>
-                    <span class="destaque-game-name">GTA V</span>
-                    <div class="destaque-star-price">
-                        <div>
-                            <img  class="star-image" src="/assets/img/Star.png" />
-                            <p>4.9</p>
-                        </div>
-                        <p class="price">R$ 59,90</p>
-                    </div>
-                    <div>
-                        <button class="btn filter expand">ADICIONAR AO CARRINHO</button>
-                    </div>
-                </div>
-            </div>
-            <div class="destaque-card">
-                <div class="destaque-badge">POPULAR</div>
-                <div class="image-game"></div>
-                <div class="destaque-footer-card">
-                    <p class="destaque-name">ROCKSTAR GAMES</p>
-                    <span class="destaque-game-name">GTA V</span>
-                    <div class="destaque-star-price">
-                        <div>
-                            <img class="star-image" src="/assets/img/Star.png" />
-                            <p>4.9</p>
-                        </div>
-                        <p class="price">R$ 59,90</p>
-                    </div>
-                    <div>
-                        <button class="btn filter expand">ADICIONAR AO CARRINHO</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+          </article>
+        } @empty {
+          <div class="catalog-message"><h3>Nenhum produto nesta categoria</h3><p>Novos títulos podem aparecer em breve.</p><a routerLink="/categorias" class="btn filter">Ver todos os produtos</a></div>
+        }
+      </div>
+      @if (lastPage() > 1) {
+        <nav class="catalog-pagination" aria-label="Páginas de produtos">
+          @if (page() > 1) { <a class="btn filter" routerLink="/categorias" [queryParams]="{ categoria: selected() || null, pagina: page() - 1 }">Anterior</a> }
+          <span>Página {{ page() }} de {{ lastPage() }}</span>
+          @if (page() < lastPage()) { <a class="btn filter" routerLink="/categorias" [queryParams]="{ categoria: selected() || null, pagina: page() + 1 }">Próxima</a> }
+        </nav>
+      }
+    }
+  </section>
 </main>

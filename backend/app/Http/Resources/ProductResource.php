@@ -21,6 +21,7 @@ class ProductResource extends JsonResource
             'category' => $this->category?->name,
             'categoryId' => $this->category_id,
             'coverUrl' => $cover ? asset('storage/' . $cover->path) : null,
+            'recentSales' => $this->whenHas('recent_sales_count', fn () => (int) $this->recent_sales_count),
         ];
     }
 }

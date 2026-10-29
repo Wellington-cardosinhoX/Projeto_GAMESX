@@ -141,6 +141,10 @@
           <p class="form-produto__erro">{{ erros[campo][0] }}</p>
         }
 
+        @if (erroSalvar) {
+          <p class="form-produto__erro" role="alert">{{ erroSalvar }}</p>
+        }
+
         <footer class="modal-produto__acoes">
           <button class="modal-produto__botao modal-produto__botao--secundario" type="button" (click)="fecharModal()">Cancelar</button>
           <button class="modal-produto__botao modal-produto__botao--primario" type="submit">{{ editingId ? 'Salvar alterações' : 'Adicionar jogo' }}</button>
