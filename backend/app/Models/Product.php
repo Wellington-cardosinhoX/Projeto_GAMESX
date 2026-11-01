@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -17,16 +18,23 @@ class Product extends Model
         'description',
         'price',
         'status',
-        'category_id'
+        'category_id',
     ];
 
-    public function category(): BelongsTo {
+    public function category(): BelongsTo
+    {
         return $this->belongsTo(Category::class);
     }
 
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('position');
+    }
+
+    public function relatedProducts(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'product_relations', 'product_id', 'related_product_id')
+            ->withPivot('position')->orderByPivot('position');
     }
 
     public function orderItems(): HasMany
@@ -37,7 +45,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'price' => 'float'
+            'price' => 'float',
         ];
     }
 }

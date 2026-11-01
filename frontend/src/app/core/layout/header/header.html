@@ -1,76 +1,189 @@
 <header class="header">
-    <div class="header-top">
-        <div class="header-container">
-            <img src="/assets/img/Logo.png" alt="logo da empresa" style="height: 65px; width: 162px;" />
-            <nav>
-                <ul class="header-ul">
-                    <li>
-                        <a routerLink="/" (click)="onNavigate('HOME')">HOME</a>
-                    </li>
-                    <li>
-                        <a routerLink="/categorias">CATEGORIAS</a>
-                    </li>
-                    <li>
-                        <a routerLink="/sobre">SOBRE</a>
-                    </li>
-                    <li>
-                        <a routerLink="/ajuda">AJUDA</a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    
-        <div class="header-group__button">
-            <button routerLink="/login" class="btn button-primary">
-                <span  class="titulo-iniciar">INICIAR SESSÃO</span>
-            </button>
-            <button routerLink="/cadastro" class="btn button-cadastrar">
-                <span class="titulo-cadastrar">CADASTRAR</span>
-            </button>
-        </div>
+  <div class="header-top">
+    <div class="header-container">
+      <img src="/assets/img/Logo.png" alt="logo da empresa" style="height: 65px; width: 162px" />
+      <nav>
+        <ul class="header-ul">
+          <li>
+            <a routerLink="/">HOME</a>
+          </li>
+          <li>
+            <a routerLink="/categorias">CATEGORIAS</a>
+          </li>
+          <li>
+            <a routerLink="/sobre">SOBRE</a>
+          </li>
+          <li>
+            <a routerLink="/ajuda">AJUDA</a>
+          </li>
+        </ul>
+      </nav>
     </div>
 
-    <div class="header__bottom">
-        <div class="header__row">
-            <div class="header-bottom__recommendation">
-                <div class="header-exp__dropdown">
-                    <select class="header__select" aria-label="Explorar">
-                        <option value="">Explorar</option>
-                        <option value="lancamentos">Lançamentos</option>
-                        <option value="mais-vendidos">Mais vendidos</option>
-                        <option value="promocoes">Promoções</option>
-                    </select>
-
-                    <img class="setinha-exploration__dropdown" src="/assets/img/SetinhaDropDown.png" />
+    @if (auth.isLoggedIn()) {
+      <div class="account-actions">
+        <div class="account-popover">
+          <button
+            id="notifications-trigger"
+            class="notification-trigger"
+            type="button"
+            [attr.aria-label]="
+              notifications.unread()
+                ? 'Notificações: ' + notifications.unread() + ' não lidas'
+                : 'Notificações'
+            "
+            [attr.aria-expanded]="open() === 'notifications'"
+            aria-controls="notifications-panel"
+            (click)="toggle('notifications')"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+            </svg>
+            @if (notifications.unread() > 0) {
+              <span class="notification-dot" aria-hidden="true"></span>
+            }
+          </button>
+          @if (open() === 'notifications') {
+            <section
+              id="notifications-panel"
+              class="account-dropdown notifications-panel"
+              aria-label="Notificações"
+            >
+              <div class="dropdown-heading">
+                <strong>Notificações</strong><span>{{ notifications.unread() }} novas</span>
+              </div>
+              @if (loading()) {
+                <p class="notification-empty" role="status">Carregando notificações…</p>
+              } @else if (notificationError()) {
+                <div class="notification-empty" role="alert">
+                  <p>{{ notificationError() }}</p>
+                  <button type="button" (click)="loadNotifications()">Tentar novamente</button>
                 </div>
-
-
-                <div class="header-recom___dropdown" style="display: flex; align-items: center;">
-                    <select class="header__select recom" aria-label="Explorar">
-                        <option value="">Recomendações</option>
-                        <option value="lancamentos">Lançamentos</option>
-                        <option value="mais-vendidos">Mais vendidos</option>
-                        <option value="promocoes">Promoções</option>
-                    </select>
-
-
-                    <img class="setinha-recommendation__dropdown" src="/assets/img/SetinhaDropDown.png" />
-                </div>             
-            </div>
-
-            <div class="header__actions">
-                <div class="header__search">
-                    <input type="text" name="" id="" placeholder="Buscar na loja">
-                    <button class="header__search-btn btn button-primary" type="submit" aria-label="Buscar">
-                        <img src="/assets/img/Lupa.png" alt="" />
-                    </button>
+              } @else {
+                @if (notifications.unread()) {
+                  <button
+                    class="mark-read"
+                    type="button"
+                    [disabled]="marking()"
+                    (click)="markRead()"
+                  >
+                    Marcar todas como lidas
+                  </button>
+                }
+                <div class="notification-list">
+                  @for (item of notifications.items(); track item.id) {
+                    <article class="notification-item" [class.unread]="!item.read_at">
+                      <strong>{{ item.data.title }}</strong>
+                      <p>{{ item.data.message }}</p>
+                      <time>{{ item.created_at | date: 'dd/MM/yyyy HH:mm' }}</time>
+                    </article>
+                  } @empty {
+                    <div class="notification-empty">
+                      <p>Nenhuma notificação por enquanto.</p>
+                    </div>
+                  }
                 </div>
-        
-                <button class="header__cart btn button-primary" routerLink="/carrinho">
-                    <img src="/assets/img/Carrinho.png" alt="carrinho de compras">
-                    <span>Carrinho 0</span>
-                </button>
-            </div>
+              }
+            </section>
+          }
         </div>
+        <div class="account-popover">
+          <button
+            id="profile-trigger"
+            class="profile-trigger"
+            type="button"
+            [attr.aria-expanded]="open() === 'profile'"
+            aria-controls="profile-panel"
+            (click)="toggle('profile')"
+          >
+            <span class="user-avatar">
+              @if (auth.user()?.avatar_url) {
+                <img [src]="auth.user()?.avatar_url" alt="" />
+              } @else {
+                {{ initials() }}
+              }
+            </span>
+            <span class="profile-label">{{ auth.user()?.name || 'Minha conta' }}</span>
+            <svg
+              class="profile-chevron"
+              [class.expanded]="open() === 'profile'"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (open() === 'profile') {
+            <div id="profile-panel" class="account-dropdown profile-panel">
+              <div class="dropdown-identity">
+                <span>{{ auth.user()?.email }}</span>
+              </div>
+              <a routerLink="/perfil" (click)="open.set(null)">Gerenciar perfil</a>
+              <button class="logout-button" type="button" (click)="logout()">Sair da conta</button>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="header-group__button">
+        <button routerLink="/login" class="btn button-primary">
+          <span class="titulo-iniciar">INICIAR SESSÃO</span>
+        </button>
+        <button routerLink="/cadastro" class="btn button-cadastrar">
+          <span class="titulo-cadastrar">CADASTRAR</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="header__bottom">
+    <div class="header__row">
+      <div class="header-bottom__recommendation">
+        <div class="header-exp__dropdown">
+          <select class="header__select" aria-label="Explorar">
+            <option value="">Explorar</option>
+            <option value="lancamentos">Lançamentos</option>
+            <option value="mais-vendidos">Mais vendidos</option>
+            <option value="promocoes">Promoções</option>
+          </select>
+
+          <img class="setinha-exploration__dropdown" src="/assets/img/SetinhaDropDown.png" />
+        </div>
+
+        <div class="header-recom___dropdown" style="display: flex; align-items: center">
+          <select class="header__select recom" aria-label="Explorar">
+            <option value="">Recomendações</option>
+            <option value="lancamentos">Lançamentos</option>
+            <option value="mais-vendidos">Mais vendidos</option>
+            <option value="promocoes">Promoções</option>
+          </select>
+
+          <img class="setinha-recommendation__dropdown" src="/assets/img/SetinhaDropDown.png" />
+        </div>
+      </div>
+
+      <div class="header__actions">
+        <div class="header__search">
+          <input type="text" name="" id="" placeholder="Buscar na loja" />
+          <button class="header__search-btn btn button-primary" type="submit" aria-label="Buscar">
+            <img src="/assets/img/Lupa.png" alt="" />
+          </button>
+        </div>
+
+        <button class="header__cart btn button-primary" routerLink="/carrinho">
+          <img src="/assets/img/Carrinho.png" alt="carrinho de compras" />
+          <span>Carrinho 0</span>
+        </button>
+      </div>
     </div>
+  </div>
 </header>

@@ -12,6 +12,7 @@ import { Dashboard } from './features/admin/pages/dashboard/dashboard';
 import { Produtos } from './features/admin/pages/produtos/produtos';
 import { Categorias } from './features/admin/pages/categorias/categorias';
 import { adminGuard } from './core/guards/admin-guard';
+import { authGuard } from './core/guards/auth-guard';
 
 
 export const routes: Routes = [
@@ -34,8 +35,10 @@ export const routes: Routes = [
     children: [
       { path: '', component: Home },
       { path: 'categorias', component: Category },
+      { path: 'jogos/:id', loadComponent: () => import('./features/categories/pages/game-details/game-details').then(m => m.GameDetails) },
       { path: 'sobre', component: Sobre },
       { path: 'ajuda', component: Ajuda },
+      { path: 'perfil', canActivate: [authGuard], loadComponent: () => import('./features/profile/profile').then(m => m.Profile) },
     ],
   },
   {

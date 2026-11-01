@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Product;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,6 +12,43 @@ use Tests\TestCase;
 class CatalogTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_guest_can_view_game_details_and_ordered_images(): void
+    {
+        $category = Category::create(['name' => 'Aventura', 'slug' => 'aventura']);
+        $game = Product::create(['name' => 'Jogo', 'sku' => 'DETAIL1', 'description' => "Primeira linha\nSegunda linha", 'price' => 49.9, 'status' => 'ativo', 'category_id' => $category->id]);
+        $game->images()->create(['path' => 'games/second.jpg', 'position' => 2, 'is_cover' => false]);
+        $game->images()->create(['path' => 'games/cover.jpg', 'position' => 1, 'is_cover' => true]);
+
+        $this->getJson('/api/products/'.$game->id)->assertOk()
+            ->assertJsonPath('data.name', 'Jogo')
+            ->assertJsonPath('data.description', "Primeira linha\nSegunda linha")
+            ->assertJsonPath('data.price', 49.9)
+            ->assertJsonPath('data.category', 'Aventura')
+            ->assertJsonPath('data.coverUrl', url('storage/games/cover.jpg'))
+            ->assertJsonCount(2, 'data.images')
+            ->assertJsonPath('data.images.0.url', url('storage/games/cover.jpg'));
+    }
+
+    public function test_unavailable_and_missing_games_return_404(): void
+    {
+        $category = Category::create(['name' => 'Aventura', 'slug' => 'aventura']);
+        $game = Product::create(['name' => 'Oculto', 'sku' => 'DETAIL2', 'price' => 50, 'status' => 'inativo', 'category_id' => $category->id]);
+        $this->getJson('/api/products/'.$game->id)->assertNotFound();
+        $game->update(['status' => 'ativo']);
+        $game->delete();
+        $this->getJson('/api/products/'.$game->id)->assertNotFound();
+        $this->getJson('/api/products/999999')->assertNotFound();
+        $this->getJson('/api/products/invalid')->assertNotFound();
+    }
+
+    public function test_game_without_images_or_description_can_be_viewed(): void
+    {
+        $category = Category::create(['name' => 'Aventura', 'slug' => 'aventura']);
+        $game = Product::create(['name' => 'Jogo', 'sku' => 'DETAIL3', 'price' => 50, 'status' => 'ativo', 'category_id' => $category->id]);
+        $this->getJson('/api/products/'.$game->id)->assertOk()
+            ->assertJsonPath('data.coverUrl', null)->assertJsonPath('data.description', null)->assertJsonCount(0, 'data.images');
+    }
 
     public function test_popular_games_use_recent_confirmed_orders_and_only_active_products(): void
     {

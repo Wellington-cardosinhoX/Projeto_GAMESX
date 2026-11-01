@@ -63,9 +63,7 @@
             <button class="home-hero__pause home-button home-button--secondary" type="button" [attr.aria-pressed]="heroPaused()" (click)="heroPaused.set(!heroPaused())">{{ heroPaused() ? 'Reproduzir' : 'Pausar' }}</button>
           </div>
         }
-      } @else {
-        <div class="home-container home-hero__layout"><div class="home-hero__content"><p class="home-system">BEM-VINDO À GAMESX</p><h1 class="home-hero__title">Seu próximo jogo começa aqui.</h1><p class="home-hero__description">Explore os títulos disponíveis e encontre sua próxima aventura.</p><a class="home-button home-button--primary" routerLink="/categorias">Explorar catálogo</a></div></div>
-      }
+      } 
     </section>
   
     <!-- =========================

@@ -10,6 +10,16 @@ use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
+    public function show(Product $product): ProductResource
+    {
+        abort_unless($product->status === 'ativo', 404);
+
+        return new ProductResource($product->load([
+            'category', 'images',
+            'relatedProducts' => fn ($query) => $query->where('status', 'ativo')->with(['category', 'images']),
+        ]));
+    }
+
     public function popular()
     {
         return ProductResource::collection(Product::query()->where('status', 'ativo')

@@ -8,6 +8,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: string;
+  avatar_url?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -21,6 +22,19 @@ export class Auth {
 
   isLoggedIn = computed(() => !!this.token());
   isAdmin = computed(() => this.user()?.role === 'admin');
+
+  private saveUser(user: AuthUser) {
+    this.user.set(user);
+    localStorage.setItem('user', JSON.stringify(user));
+  }
+
+  refreshUser() {
+    return this.http.get<AuthUser>(`${this.api}/me`).pipe(tap(user => this.saveUser(user)));
+  }
+
+  updateProfile(data: FormData) {
+    return this.http.post<AuthUser>(`${this.api}/profile`, data).pipe(tap(user => this.saveUser(user)));
+  }
 
 
   register(name: string, email: string, password: string, passwordConfirmation: string) {

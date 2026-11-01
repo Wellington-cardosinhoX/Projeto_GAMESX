@@ -312,3 +312,30 @@
     .categoria-hero, .categoria-filter { padding: 32px 24px; }
     .categoria-title { font-size: 38px; }
 }
+.catalog-product__details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  min-height: 44px;
+  border: 1px solid #526f98;
+  border-radius: 6px;
+  background: #203551;
+  color: #edf4ff;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .18s, border-color .18s;
+}
+.catalog-product__details svg { width: 18px; height: 18px; flex-shrink: 0; }
+.catalog-product__details .details-icon { color: #a6c4eb; }
+.catalog-product__details .details-arrow { margin-left: auto; transition: transform .18s; }
+.catalog-product__details:hover { background: #2b466a; border-color: #8aaedc; }
+.catalog-product__details:hover .details-arrow { transform: translateX(3px); }
+.catalog-product__details + .catalog-product__buy { margin-top: 8px; }
+.catalog-product__details:focus-visible { outline: 2px solid #91b5ff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .catalog-product__details, .catalog-product__details .details-arrow { transition: none; } .catalog-product__details:hover .details-arrow { transform: none; } }
