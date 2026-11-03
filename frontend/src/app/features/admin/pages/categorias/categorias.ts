@@ -1,4 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { CategoryService } from '../../../../shared/services/category';
@@ -8,29 +16,177 @@ import { Category } from '../../../../shared/models/product.model';
   selector: 'app-categorias',
   imports: [FormsModule],
   templateUrl: './categorias.html',
-  styleUrl: './categorias.css',
+  styleUrls: ['../produtos/produtos.css', './categorias.css'],
 })
-export class Categorias implements OnInit {
+export class Categorias implements OnInit, OnDestroy {
   private service = inject(CategoryService);
+  mensagemErro = '';
   categorias = signal<Category[]>([]);
   carregando = signal(false);
   salvando = signal(false);
   erroLista = signal('');
   erroCadastro = signal('');
+  erroImagem = signal('');
   sucesso = signal('');
   nome = '';
+  termo = '';
+  busca = signal('');
+  categoriasFiltradas = computed(() =>
+    this.categorias().filter((categoria) =>
+      categoria.name.toLocaleLowerCase('pt-BR').includes(this.busca()),
+    ),
+  );
+  modalAberto = false;
+  editingId: number | null = null;
+  categoriaParaExcluir: Category | null = null;
+  imagemArquivo: File | null = null;
+  imagemPreview: string | null = null;
+  private imagemObjectUrl: string | null = null;
+
+  buscar() {
+    this.busca.set(this.termo.trim().toLocaleLowerCase('pt-BR'));
+  }
+
+  abrirModal() {
+    this.limparImagem();
+    this.editingId = null;
+    this.nome = '';
+    this.erroCadastro.set('');
+    this.modalAberto = true;
+  }
+
+  editar(categoria: Category) {
+    this.abrirModal();
+    this.editingId = categoria.id;
+    this.nome = categoria.name;
+    this.imagemPreview = categoria.imageUrl;
+  }
+
+  fecharModal() {
+    if (this.salvando()) return;
+    this.modalAberto = false;
+    this.erroCadastro.set('');
+    this.limparImagem();
+  }
+
+  deletar(categoria: Category) {
+    this.categoriaParaExcluir = categoria;
+  }
+
+  fecharModalExcluir() {
+    this.categoriaParaExcluir = null;
+  }
+
+  @HostListener('document:keydown.escape')
+  fecharModais() {
+    this.fecharModal();
+    this.fecharModalExcluir();
+  }
+
+  salvarCategoria() {
+    if (this.editingId !== null) {
+      this.salvarEdicao();
+      return;
+    }
+    this.adicionar();
+  }
+
+  salvarEdicao() {
+    if (this.salvando() || this.editingId === null) return;
+    this.erroCadastro.set('');
+    this.sucesso.set('');
+    const name = this.nome.trim();
+    if (!name || name.length > 60) {
+      this.erroCadastro.set('Informe um nome com até 60 caracteres.');
+      return;
+    }
+    this.salvando.set(true);
+    this.service
+      .update(this.editingId, name)
+      .pipe(finalize(() => this.salvando.set(false)))
+      .subscribe({
+        next: () => {
+          this.editingId = null;
+          this.nome = '';
+          this.modalAberto = false;
+          this.limparImagem();
+          this.sucesso.set('Categoria atualizada com sucesso.');
+          this.carregar();
+        },
+        error: (err) => {
+          this.erroCadastro.set(
+            err.error?.errors?.name?.[0] ??
+              'Não foi possível atualizar a categoria. Tente novamente.',
+          );
+        },
+      });
+  }
+
+  confirmarExclusao() {
+    const categoria = this.categoriaParaExcluir;
+    if (!categoria) return;
+
+    this.service.destroy(categoria.id).subscribe({
+      next: () => {
+        this.carregar();
+        this.categoriaParaExcluir = null;
+      },
+      error: (error) => {
+        console.error('Erro completo: ' + error);
+        this.mensagemErro = `Não há como excluir com produtos vinculados. Há ${this.categoriaParaExcluir?.totalProdutos} produtos vinculados`;
+      }
+    });
+  }
+
+  selecionarImagem(event: Event) {
+    if (this.salvando()) return;
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file) return;
+
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size > 2 * 1024 * 1024
+    ) {
+      this.erroImagem.set('Use uma imagem JPG, PNG ou WebP de até 2 MB.');
+      return;
+    }
+
+    if (this.imagemObjectUrl) URL.revokeObjectURL(this.imagemObjectUrl);
+    this.imagemArquivo = file;
+    this.imagemObjectUrl = URL.createObjectURL(file);
+    this.imagemPreview = this.imagemObjectUrl;
+    this.erroImagem.set('');
+  }
+
+  private limparImagem() {
+    if (this.imagemObjectUrl) URL.revokeObjectURL(this.imagemObjectUrl);
+    this.imagemObjectUrl = null;
+    this.imagemArquivo = null;
+    this.imagemPreview = null;
+    this.erroImagem.set('');
+  }
 
   ngOnInit() {
     this.carregar();
   }
 
+  ngOnDestroy() {
+    this.limparImagem();
+  }
+
   carregar() {
     this.carregando.set(true);
     this.erroLista.set('');
-    this.service.list().pipe(finalize(() => this.carregando.set(false))).subscribe({
-      next: categorias => this.categorias.set(categorias),
-      error: () => this.erroLista.set('Não foi possível carregar as categorias. Tente novamente.'),
-    });
+    this.service
+      .list()
+      .pipe(finalize(() => this.carregando.set(false)))
+      .subscribe({
+        next: (categorias) => this.categorias.set(categorias),
+        error: () =>
+          this.erroLista.set('Não foi possível carregar as categorias. Tente novamente.'),
+      });
   }
 
   adicionar() {
@@ -43,15 +199,26 @@ export class Categorias implements OnInit {
       return;
     }
     this.salvando.set(true);
-    this.service.create(name).pipe(finalize(() => this.salvando.set(false))).subscribe({
-      next: () => {
-        this.nome = '';
-        this.sucesso.set('Categoria adicionada com sucesso.');
-        this.carregar();
-      },
-      error: err => this.erroCadastro.set(
-        err.error?.errors?.name?.[0] ?? 'Não foi possível adicionar a categoria. Tente novamente.'
-      ),
-    });
+    this.service
+      .create(name, this.imagemArquivo)
+      .pipe(finalize(() => this.salvando.set(false)))
+      .subscribe({
+        next: () => {
+          this.nome = '';
+          this.modalAberto = false;
+          this.limparImagem();
+          this.sucesso.set('Categoria adicionada com sucesso.');
+          this.carregar();
+        },
+        error: (err) => {
+          this.erroImagem.set(err.error?.errors?.image?.[0] ?? '');
+          this.erroCadastro.set(
+            err.error?.errors?.name?.[0] ??
+              (err.error?.errors?.image
+                ? ''
+                : 'Não foi possível adicionar a categoria. Tente novamente.'),
+          );
+        },
+      });
   }
 }

@@ -25,7 +25,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::patch('notifications/read', [ProfileController::class, 'readNotifications']);
 
     Route::prefix('admin')->middleware('admin')->group(function () {
-        Route::apiResource('categories', CategoryController::class)->only(['index', 'store']);
+        Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('products', ProductController::class);
         Route::apiResource('users', UserController::class)->only(['index', 'store', 'update']);
     });

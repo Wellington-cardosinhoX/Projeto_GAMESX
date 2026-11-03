@@ -1,11 +1,13 @@
 <main class="game-page" [attr.aria-busy]="loading()">
   <a class="back-link" routerLink="/categorias" [queryParams]="backParams">← Voltar ao catálogo</a>
+
   @if (loading()) {
     <p class="page-message" role="status">Carregando informações do jogo…</p>
   } @else if (error()) {
     <section class="page-message" role="alert">
       <h1>{{ notFound() ? 'Jogo não encontrado' : 'Não foi possível abrir o jogo' }}</h1>
       <p>{{ error() }}</p>
+
       @if (!notFound()) {
         <button type="button" (click)="retry()">Tentar novamente</button>
       }
@@ -15,16 +17,20 @@
       <p class="game-eyebrow">
         GAMESX <span aria-hidden="true">/</span> {{ game.category || 'Catálogo' }}
       </p>
+
       <h1>{{ game.name }}</h1>
+
       <nav class="game-sections" aria-label="Nesta página">
         <a href="#about-game" (click)="scrollToSection($event, 'about-game')">Sobre o jogo</a>
+
         @if (game.relatedProducts?.length) {
-          <a href="#related-games" (click)="scrollToSection($event, 'related-games')"
-            >Jogos relacionados <span>{{ game.relatedProducts?.length }}</span></a
-          >
+          <a href="#related-games" (click)="scrollToSection($event, 'related-games')">
+            Jogos relacionados <span>{{ game.relatedProducts?.length }}</span>
+          </a>
         }
       </nav>
     </header>
+
     <div class="game-layout">
       <section
         class="game-gallery"
@@ -34,12 +40,7 @@
         [attr.tabindex]="galleryImages().length > 1 ? 0 : -1"
         (keydown)="onGalleryKey($event)"
       >
-        <div
-          class="main-image"
-          (touchstart)="startTouch($event)"
-          (touchend)="endTouch($event)"
-          (touchcancel)="cancelTouch()"
-        >
+        <div class="main-image" (touchstart)="startTouch($event)" (touchend)="endTouch($event)" (touchcancel)="cancelTouch()">
           @if (selectedImage()) {
             <img
               [src]="selectedImage()"
@@ -48,50 +49,32 @@
               (error)="imageUnavailable.set(true)"
               draggable="false"
             />
+
             @if (imageUnavailable()) {
               <span>Não foi possível carregar esta imagem</span>
             }
           } @else {
             <span>Imagem indisponível</span>
           }
+
           @if (galleryImages().length > 1) {
-            <button
-              class="carousel-arrow carousel-arrow--previous"
-              type="button"
-              aria-label="Imagem anterior"
-              (click)="moveImage(-1)"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                aria-hidden="true"
-              >
+            <button class="carousel-arrow carousel-arrow--previous" type="button" aria-label="Imagem anterior" (click)="moveImage(-1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="m14 6-6 6 6 6" />
               </svg>
             </button>
-            <button
-              class="carousel-arrow carousel-arrow--next"
-              type="button"
-              aria-label="Próxima imagem"
-              (click)="moveImage(1)"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                aria-hidden="true"
-              >
+
+            <button class="carousel-arrow carousel-arrow--next" type="button" aria-label="Próxima imagem" (click)="moveImage(1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="m10 6 6 6-6 6" />
               </svg>
             </button>
           }
         </div>
+
         <div class="gallery-caption">
-          <span>{{ game.name }}</span
-          ><span class="carousel-counter" aria-live="polite" aria-atomic="true">
+          <span>{{ game.name }}</span>
+          <span class="carousel-counter" aria-live="polite" aria-atomic="true">
             @if (galleryImages().length) {
               Imagem {{ selectedIndex() + 1 }} de {{ galleryImages().length }}
             } @else {
@@ -99,6 +82,7 @@
             }
           </span>
         </div>
+
         @if (galleryImages().length > 1) {
           <div class="thumbnails" aria-label="Selecionar imagem">
             @for (image of galleryImages(); track image.id; let i = $index) {
@@ -115,13 +99,21 @@
           </div>
         }
       </section>
+
       <aside class="game-info" aria-labelledby="details-title">
+
+        <img
+              [src]="selectedImage()"
+              [alt]="game.name + ' — imagem ' + (selectedIndex() + 1)"
+              [hidden]="imageUnavailable()"
+              (error)="imageUnavailable.set(true)"
+              draggable="false"
+            />
+
         <span class="game-category">{{ game.category || 'Jogo' }}</span>
-        <h2 id="details-title">Detalhes do jogo</h2>
-        <div class="game-price">
-          <span>Preço na GAMESX</span
-          ><strong>{{ game.price | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
-        </div>
+
+        <p>{{ game.description || 'Ainda não há uma descrição cadastrada para este jogo.' }}</p>
+
         <dl>
           <div>
             <dt>Categoria</dt>
@@ -132,30 +124,29 @@
             <dd>{{ game.sku }}</dd>
           </div>
         </dl>
-        <a
-          class="game-about-link"
-          href="#about-game"
-          (click)="scrollToSection($event, 'about-game')"
-          >Conheça o jogo
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14m-6-6 6 6 6-6" /></svg
-        ></a>
+
+        <a class="game-about-link" href="#about-game" (click)="scrollToSection($event, 'about-game')">
+          Conheça o jogo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12 5v14m-6-6 6 6 6-6" />
+          </svg>
+        </a>
+
         <p class="game-availability"><span aria-hidden="true"></span>Disponível no catálogo</p>
       </aside>
     </div>
+
     <section class="game-description" aria-labelledby="about-game">
-      <div>
-        <span class="section-label">VISÃO GERAL</span>
-        <h2 id="about-game">Sobre o jogo</h2>
-      </div>
-      <p>{{ game.description || 'Ainda não há uma descrição cadastrada para este jogo.' }}</p>
+      <div class="buy-game">
+        <div class="buy-game-about">
+          <span>Comprar {{ game.name }}</span>
+          <button class="btn button-primary">
+            + Carrinho
+          </button>
+        </div>
+      </div>   
     </section>
+
     @if (game.relatedProducts?.length) {
       <section class="related-games" aria-labelledby="related-games">
         <header>
@@ -165,6 +156,7 @@
           </div>
           <a routerLink="/categorias">Ver catálogo <span aria-hidden="true">↗</span></a>
         </header>
+
         <div class="related-grid">
           @for (related of game.relatedProducts; track related.id) {
             <a
@@ -182,6 +174,7 @@
                 }
                 <span class="related-arrow" aria-hidden="true">↗</span>
               </div>
+
               <div class="related-info">
                 <span>{{ related.category || 'Jogo' }}</span>
                 <h3>{{ related.name }}</h3>
