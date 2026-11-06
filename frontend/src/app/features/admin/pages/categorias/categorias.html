@@ -263,6 +263,7 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-excluir-titulo"
+      aria-describedby="modal-excluir-descricao"
       (click)="$event.stopPropagation()"
     >
       <span class="modal-excluir__icone" aria-hidden="true">
@@ -281,17 +282,25 @@
         </svg>
       </span>
 
-      <pre>{{ mensagemErro }}</pre>
-
       <h2 id="modal-excluir-titulo">Excluir categoria?</h2>
-      <p>
+      <p id="modal-excluir-descricao">
         Tem certeza que deseja excluir <strong>{{ categoria.name }}</strong
         >? Esta ação não poderá ser desfeita.
       </p>
+      @if (erroExclusao()) {
+        <div class="modal-excluir__erro" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v6M12 17h.01"></path>
+          </svg>
+          <span>{{ erroExclusao() }}</span>
+        </div>
+      }
       <div class="modal-excluir__acoes">
         <button
           class="modal-produto__botao modal-produto__botao--secundario"
           type="button"
+          [disabled]="excluindo()"
           (click)="fecharModalExcluir()"
         >
           Cancelar
@@ -299,9 +308,10 @@
         <button
           class="modal-produto__botao modal-excluir__botao-confirmar"
           type="button"
+          [disabled]="excluindo()"
           (click)="confirmarExclusao()"
         >
-          Sim, excluir
+          {{ excluindo() ? 'Excluindo...' : 'Sim, excluir' }}
         </button>
       </div>
     </section>

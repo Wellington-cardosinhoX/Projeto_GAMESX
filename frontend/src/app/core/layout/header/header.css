@@ -25,6 +25,15 @@
   font-weight: var(--weight-bold);
 }
 
+.header-ul a {
+  transition: color 160ms ease;
+}
+
+.header-ul a:hover,
+.header-ul a.header-link--active {
+  color: var(--color-primary);
+}
+
 .header-group__button {
   display: flex;
   gap: 35px;

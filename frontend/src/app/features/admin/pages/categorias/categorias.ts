@@ -20,7 +20,6 @@ import { Category } from '../../../../shared/models/product.model';
 })
 export class Categorias implements OnInit, OnDestroy {
   private service = inject(CategoryService);
-  mensagemErro = '';
   categorias = signal<Category[]>([]);
   carregando = signal(false);
   salvando = signal(false);
@@ -28,6 +27,8 @@ export class Categorias implements OnInit, OnDestroy {
   erroCadastro = signal('');
   erroImagem = signal('');
   sucesso = signal('');
+  excluindo = signal(false);
+  erroExclusao = signal('');
   nome = '';
   termo = '';
   busca = signal('');
@@ -70,11 +71,14 @@ export class Categorias implements OnInit, OnDestroy {
   }
 
   deletar(categoria: Category) {
+    this.erroExclusao.set('');
     this.categoriaParaExcluir = categoria;
   }
 
   fecharModalExcluir() {
+    if (this.excluindo()) return;
     this.categoriaParaExcluir = null;
+    this.erroExclusao.set('');
   }
 
   @HostListener('document:keydown.escape')
@@ -102,7 +106,7 @@ export class Categorias implements OnInit, OnDestroy {
     }
     this.salvando.set(true);
     this.service
-      .update(this.editingId, name)
+      .update(this.editingId, name, this.imagemArquivo)
       .pipe(finalize(() => this.salvando.set(false)))
       .subscribe({
         next: () => {
@@ -124,18 +128,27 @@ export class Categorias implements OnInit, OnDestroy {
 
   confirmarExclusao() {
     const categoria = this.categoriaParaExcluir;
-    if (!categoria) return;
+    if (!categoria || this.excluindo()) return;
 
-    this.service.destroy(categoria.id).subscribe({
-      next: () => {
-        this.carregar();
-        this.categoriaParaExcluir = null;
-      },
-      error: (error) => {
-        console.error('Erro completo: ' + error);
-        this.mensagemErro = `Não há como excluir com produtos vinculados. Há ${this.categoriaParaExcluir?.totalProdutos} produtos vinculados`;
-      }
-    });
+    this.erroExclusao.set('');
+    this.excluindo.set(true);
+    this.service
+      .destroy(categoria.id)
+      .pipe(finalize(() => this.excluindo.set(false)))
+      .subscribe({
+        next: () => {
+          this.categorias.update((categorias) =>
+            categorias.filter((item) => item.id !== categoria.id),
+          );
+          this.categoriaParaExcluir = null;
+          this.sucesso.set('Categoria excluída com sucesso.');
+        },
+        error: (error) => {
+          this.erroExclusao.set(
+            error.error?.message ?? 'Não foi possível excluir a categoria. Tente novamente.',
+          );
+        },
+      });
   }
 
   selecionarImagem(event: Event) {

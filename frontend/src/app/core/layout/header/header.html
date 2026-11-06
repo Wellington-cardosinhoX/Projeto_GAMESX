@@ -16,6 +16,11 @@
           <li>
             <a routerLink="/ajuda">AJUDA</a>
           </li>
+          @if (auth.isLoggedIn()) {
+            <li>
+              <a routerLink="/pedidos" routerLinkActive="header-link--active">MEUS PEDIDOS</a>
+            </li>
+          }
         </ul>
       </nav>
     </div>
@@ -127,6 +132,7 @@
               <div class="dropdown-identity">
                 <span>{{ auth.user()?.email }}</span>
               </div>
+              <a routerLink="/pedidos" (click)="open.set(null)">Meus pedidos</a>
               <a routerLink="/perfil" (click)="open.set(null)">Gerenciar perfil</a>
               <button class="logout-button" type="button" (click)="logout()">Sair da conta</button>
             </div>

@@ -35,9 +35,16 @@ class CatalogController extends Controller
 
     public function categories()
     {
-        return Category::query()->select(['id', 'name', 'slug'])
+        return Category::query()->select(['id', 'name', 'slug', 'image'])
             ->withCount(['products' => fn ($query) => $query->where('status', 'ativo')])
-            ->orderBy('name')->get();
+            ->orderBy('name')->get()
+            ->map(fn (Category $category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'imageUrl' => $category->image ? asset('storage/'.$category->image) : null,
+                'products_count' => $category->products_count,
+            ]);
     }
 
     public function products(Request $request)

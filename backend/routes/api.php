@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\ProductController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,7 @@ Route::get('products/{product}', [CatalogController::class, 'show'])->whereNumbe
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
+    Route::get('orders', [OrderController::class, 'index']);
     Route::post('profile', [ProfileController::class, 'update']);
     Route::get('notifications', [ProfileController::class, 'notifications']);
     Route::patch('notifications/read', [ProfileController::class, 'readNotifications']);

@@ -72,7 +72,7 @@ class CatalogTest extends TestCase
 
     public function test_guest_can_filter_active_products_and_counts_match(): void
     {
-        $fight = Category::create(['name' => 'Luta', 'slug' => 'luta']);
+        $fight = Category::create(['name' => 'Luta', 'slug' => 'luta', 'image' => 'categories/luta.jpg']);
         $race = Category::create(['name' => 'Corrida', 'slug' => 'corrida']);
         $game = Product::create(['name' => 'Jogo de luta', 'sku' => 'F1', 'price' => 50, 'status' => 'ativo', 'category_id' => $fight->id]);
         Product::create(['name' => 'Oculto', 'sku' => 'F2', 'price' => 50, 'status' => 'inativo', 'category_id' => $fight->id]);
@@ -86,6 +86,7 @@ class CatalogTest extends TestCase
         $response = $this->getJson('/api/categories')->assertOk();
         $category = collect($response->json())->firstWhere('slug', 'luta');
         $this->assertSame(1, $category['products_count']);
+        $this->assertSame(asset('storage/categories/luta.jpg'), $category['imageUrl']);
     }
 
     public function test_unknown_category_is_rejected_and_empty_category_is_supported(): void

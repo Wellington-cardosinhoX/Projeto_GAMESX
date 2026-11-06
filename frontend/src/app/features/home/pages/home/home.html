@@ -162,6 +162,14 @@
           } @else {
             @for (category of categories(); track category.id) {
               <a class="home-category home-corners" routerLink="/categorias" [queryParams]="{ categoria: category.slug }">
+                @if (category.imageUrl) {
+                  <img
+                    class="home-category__image"
+                    [src]="category.imageUrl"
+                    [alt]="'Imagem da categoria ' + category.name"
+                    loading="lazy"
+                  >
+                }
                 <div class="home-category__heading">
                   <h3 class="home-category__title">{{ category.name }}</h3>
                   <p class="home-category__count">{{ category.products_count }} {{ category.products_count === 1 ? 'TÍTULO DISPONÍVEL' : 'TÍTULOS DISPONÍVEIS' }}</p>

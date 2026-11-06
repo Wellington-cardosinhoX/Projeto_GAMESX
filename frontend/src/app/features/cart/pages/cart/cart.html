@@ -1,0 +1,103 @@
+<main class="cart-page" aria-labelledby="cart-title">
+  <header class="cart-hero">
+    <a class="cart-back" routerLink="/categorias">← Continuar explorando</a>
+    <p class="cart-eyebrow">SACOLA / {{ previewItems.length }} ITENS</p>
+    <h1 id="cart-title">Seu carrinho</h1>
+    <p>Revise os jogos selecionados antes de seguir para o pagamento.</p>
+  </header>
+
+  <div class="cart-layout">
+    <section class="cart-items" aria-labelledby="cart-items-title">
+      <header class="cart-section-heading">
+        <div>
+          <span>ITENS SELECIONADOS</span>
+          <h2 id="cart-items-title">Sua seleção</h2>
+        </div>
+        <a routerLink="/categorias">Adicionar mais jogos</a>
+      </header>
+
+      <div class="cart-list">
+        @for (item of previewItems; track item.id) {
+          <article class="cart-item">
+            <div class="cart-item__cover">
+              @if (item.coverUrl) {
+                <img [src]="item.coverUrl" [alt]="'Capa de ' + item.name" />
+              } @else {
+                <span aria-hidden="true">GX</span>
+              }
+            </div>
+
+            <div class="cart-item__info">
+              <p>{{ item.category }}</p>
+              <h3>{{ item.name }}</h3>
+              <span>Licença digital para sua conta</span>
+            </div>
+
+            <div class="cart-item__quantity" aria-label="Quantidade">
+              <button type="button" [attr.aria-label]="'Diminuir quantidade de ' + item.name">−</button>
+              <output [attr.aria-label]="'Quantidade de ' + item.name">{{ item.quantity }}</output>
+              <button type="button" [attr.aria-label]="'Aumentar quantidade de ' + item.name">+</button>
+            </div>
+
+            <div class="cart-item__price">
+              <strong>{{ item.price | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+              <button type="button">Remover</button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <aside class="cart-delivery-note" aria-label="Informações da entrega">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M12 3 4 7v5c0 4.8 3.2 7.7 8 9 4.8-1.3 8-4.2 8-9V7l-8-4Z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <div>
+          <strong>Entrega digital</strong>
+          <p>As instruções de acesso ficam disponíveis na sua conta após a confirmação.</p>
+        </div>
+      </aside>
+    </section>
+
+    <aside class="cart-summary" aria-labelledby="cart-summary-title">
+      <header>
+        <p>RESUMO DA COMPRA</p>
+        <h2 id="cart-summary-title">Valores</h2>
+      </header>
+
+      <dl>
+        <div>
+          <dt>Subtotal ({{ previewItems.length }} itens)</dt>
+          <dd>{{ subtotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</dd>
+        </div>
+        <div>
+          <dt>Entrega digital</dt>
+          <dd>Grátis</dd>
+        </div>
+      </dl>
+
+      <form class="cart-coupon">
+        <label for="coupon">Cupom de desconto</label>
+        <div>
+          <input id="coupon" name="coupon" autocomplete="off" placeholder="Digite o código" />
+          <button type="button">Aplicar</button>
+        </div>
+      </form>
+
+      <div class="cart-total">
+        <span>Total</span>
+        <strong>{{ total | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+      </div>
+
+      <button class="cart-checkout" type="button">Ir para o pagamento</button>
+
+      <p class="cart-security">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        </svg>
+        Ambiente seguro. Seus dados são protegidos durante o pagamento.
+      </p>
+    </aside>
+  </div>
+</main>

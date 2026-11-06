@@ -20,7 +20,13 @@ describe('Home', () => {
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
     http.expectOne('http://localhost:8000/api/categories').flush([
-      { id: 1, name: 'Luta', slug: 'luta', products_count: 2 },
+      {
+        id: 1,
+        name: 'Luta',
+        slug: 'luta',
+        imageUrl: 'http://localhost:8000/storage/categories/luta.jpg',
+        products_count: 2,
+      },
     ]);
     http.expectOne('http://localhost:8000/api/products/popular').flush({ data: [
       ...Array.from({ length: 5 }, (_, index) => ({ id: index + 1, name: `Jogo ${index + 1}`, price: 59.9, category: 'Luta', coverUrl: null, recentSales: 5 - index })),
@@ -39,6 +45,9 @@ describe('Home', () => {
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.home-category');
     expect(link.getAttribute('href')).toBe('/categorias?categoria=luta');
     expect(link.textContent).toContain('Luta');
+    expect(link.querySelector<HTMLImageElement>('.home-category__image')?.src).toBe(
+      'http://localhost:8000/storage/categories/luta.jpg',
+    );
     expect(link.textContent).toContain('2 TÍTULOS DISPONÍVEIS');
   });
 

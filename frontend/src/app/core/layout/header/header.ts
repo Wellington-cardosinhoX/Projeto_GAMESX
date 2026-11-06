@@ -1,11 +1,11 @@
 ﻿import { Component, ElementRef, HostListener, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Notifications } from '../../services/notifications';
 
 @Component({
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, RouterLinkActive, DatePipe],
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',

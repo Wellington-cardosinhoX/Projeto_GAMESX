@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -17,9 +18,7 @@ class CategoryController extends Controller
     public function index(): JsonResponse
     {
         $categories = Category::query()->select(['id', 'name', 'image'])
-            ->withCount([
-                'products' => fn ($query) => $query->withTrashed(),
-            ])
+            ->withCount('products')
             ->orderBy('name')
             ->get();
 
@@ -74,6 +73,7 @@ class CategoryController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60', Rule::unique('categories', 'name')->ignore($category)],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $slug = Str::slug($data['name']);
@@ -84,20 +84,47 @@ class CategoryController extends Controller
             ]);
         }
 
-        $category->update(['name' => $data['name'], 'slug' => $slug]);
-        $category->loadCount(['products' => fn ($query) => $query->withTrashed()]);
+        $oldImage = $category->image;
+        $newImage = null;
+
+        try {
+            if ($request->hasFile('image')) {
+                $newImage = $request->file('image')->store('categories', 'public');
+                if (! $newImage) {
+                    throw new \RuntimeException('Não foi possível armazenar a imagem da categoria.');
+                }
+            }
+
+            $category->update([
+                'name' => $data['name'],
+                'slug' => $slug,
+                'image' => $newImage ?? $oldImage,
+            ]);
+        } catch (Throwable $exception) {
+            if ($newImage) {
+                Storage::disk('public')->delete($newImage);
+            }
+
+            throw $exception;
+        }
+
+        if ($newImage && $oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        $category->loadCount('products');
 
         return response()->json($this->categoryData($category));
     }
 
-    public function destroy(Category $category)
+    public function destroy(Category $category): JsonResponse|Response
     {
 
-        $totalProdutos = $category->products()->withTrashed()->count();
+        $totalProdutos = $category->products()->count();
 
         if ($totalProdutos > 0) {
             return response()->json([
-                'message' => "Não é possível excluir. Há {$totalProdutos} vinculados",
+                'message' => "Não é possível excluir esta categoria porque ela possui {$totalProdutos} ".($totalProdutos === 1 ? 'produto vinculado.' : 'produtos vinculados.'),
             ], 422);
         }
 

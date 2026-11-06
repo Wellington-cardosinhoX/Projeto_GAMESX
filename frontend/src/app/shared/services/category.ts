@@ -19,8 +19,13 @@ export class CategoryService {
     return this.http.post<Category>(this.api, form);
   }
 
-  update(id: number, name: string) {
-    return this.http.put<Category>(`${this.api}/${id}`, { name });
+  update(id: number, name: string, image: File | null) {
+    const form = new FormData();
+    form.append('_method', 'PUT');
+    form.append('name', name);
+    if (image) form.append('image', image);
+
+    return this.http.post<Category>(`${this.api}/${id}`, form);
   }
 
   destroy(id: number) {
