@@ -124,12 +124,13 @@
                 <div class="home-product__info">
                   <div class="home-product__heading"><p class="home-product__publisher">{{ product.category }}</p><h3 class="home-product__title">{{ product.name }}</h3></div>
                   <div class="home-product__details"><p class="home-product__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p></div>
-                  <button class="home-product__buy" type="button" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'">ADICIONAR AO CARRINHO</button>
+                  <button class="home-product__buy" type="button" [disabled]="addingProductId() !== null" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'" (click)="addToCart(product.id)">{{ addingProductId() === product.id ? 'ADICIONANDO…' : 'ADICIONAR AO CARRINHO' }}</button>
                 </div>
               </article>
             } @empty {
               <p class="home-products__message">Nenhum jogo disponível no momento.</p>
             }
+            @if (cartFeedback()) { <p class="home-products__message" role="status">{{ cartFeedback() }}</p> }
           }
         </div>
       </div>

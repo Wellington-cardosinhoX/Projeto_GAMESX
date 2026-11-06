@@ -24,12 +24,12 @@ class CatalogController extends Controller
     {
         return ProductResource::collection(Product::query()->where('status', 'ativo')
             ->with(['category', 'images'])
-            ->withCount(['orderItems as recent_sales_count' => function ($query) {
+            ->withSum(['orderItems as recent_sales_count' => function ($query) {
                 $query->whereHas('order', function ($order) {
                     $order->whereIn('status', ['pago', 'enviado'])
                         ->where('created_at', '>=', now()->subDays(30));
                 });
-            }])
+            }], 'quantity')
             ->orderByDesc('recent_sales_count')->orderByDesc('id')->limit(12)->get());
     }
 

@@ -40,7 +40,7 @@ export const routes: Routes = [
       { path: 'ajuda', component: Ajuda },
       { path: 'perfil', canActivate: [authGuard], loadComponent: () => import('./features/profile/profile').then(m => m.Profile) },
       { path: 'pedidos', canActivate: [authGuard], loadComponent: () => import('./features/orders/pages/orders/orders').then(m => m.Orders) },
-      { path: 'carrinho', loadComponent: () => import('./features/cart/pages/cart/cart').then(m => m.Cart) },
+      { path: 'carrinho', canActivate: [authGuard], loadComponent: () => import('./features/cart/pages/cart/cart').then(m => m.Cart) },
     ],
   },
   {

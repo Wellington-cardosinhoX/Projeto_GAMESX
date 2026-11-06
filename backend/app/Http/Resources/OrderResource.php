@@ -20,7 +20,7 @@ class OrderResource extends JsonResource
             'total' => (float) $this->total,
             'createdAt' => $this->created_at->toIso8601String(),
             'updatedAt' => $this->updated_at->toIso8601String(),
-            'itemsCount' => $this->items->count(),
+            'itemsCount' => (int) $this->items->sum('quantity'),
             'items' => $this->items->map(function ($item): array {
                 $product = $item->product;
                 $cover = $product?->images->firstWhere('is_cover', true)
@@ -31,6 +31,8 @@ class OrderResource extends JsonResource
                     'productId' => $product?->id,
                     'name' => $product?->name ?? 'Produto indisponível',
                     'unitPrice' => (float) $item->unit_price,
+                    'quantity' => $item->quantity,
+                    'lineTotal' => round((float) $item->unit_price * $item->quantity, 2),
                     'coverUrl' => $cover ? asset('storage/'.$cover->path) : null,
                 ];
             })->values(),

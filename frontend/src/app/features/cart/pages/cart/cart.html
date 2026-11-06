@@ -1,103 +1,151 @@
-<main class="cart-page" aria-labelledby="cart-title">
+<main class="cart-page" aria-labelledby="cart-title" [attr.aria-busy]="loading()">
   <header class="cart-hero">
     <a class="cart-back" routerLink="/categorias">← Continuar explorando</a>
-    <p class="cart-eyebrow">SACOLA / {{ previewItems.length }} ITENS</p>
+    <p class="cart-eyebrow">SACOLA / {{ cartService.itemsCount() }} ITENS</p>
     <h1 id="cart-title">Seu carrinho</h1>
-    <p>Revise os jogos selecionados antes de seguir para o pagamento.</p>
+    <p>Revise os jogos selecionados antes de concluir sua compra.</p>
   </header>
 
-  <div class="cart-layout">
-    <section class="cart-items" aria-labelledby="cart-items-title">
-      <header class="cart-section-heading">
-        <div>
-          <span>ITENS SELECIONADOS</span>
-          <h2 id="cart-items-title">Sua seleção</h2>
-        </div>
-        <a routerLink="/categorias">Adicionar mais jogos</a>
-      </header>
-
-      <div class="cart-list">
-        @for (item of previewItems; track item.id) {
-          <article class="cart-item">
-            <div class="cart-item__cover">
-              @if (item.coverUrl) {
-                <img [src]="item.coverUrl" [alt]="'Capa de ' + item.name" />
-              } @else {
-                <span aria-hidden="true">GX</span>
-              }
-            </div>
-
-            <div class="cart-item__info">
-              <p>{{ item.category }}</p>
-              <h3>{{ item.name }}</h3>
-              <span>Licença digital para sua conta</span>
-            </div>
-
-            <div class="cart-item__quantity" aria-label="Quantidade">
-              <button type="button" [attr.aria-label]="'Diminuir quantidade de ' + item.name">−</button>
-              <output [attr.aria-label]="'Quantidade de ' + item.name">{{ item.quantity }}</output>
-              <button type="button" [attr.aria-label]="'Aumentar quantidade de ' + item.name">+</button>
-            </div>
-
-            <div class="cart-item__price">
-              <strong>{{ item.price | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
-              <button type="button">Remover</button>
-            </div>
-          </article>
-        }
+  @if (loading()) {
+    <div class="cart-feedback cart-feedback--loading" role="status">Carregando seu carrinho…</div>
+  } @else if (error() && cartService.itemsCount() === 0) {
+    <div class="cart-feedback cart-feedback--error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (cartService.cart().items.length === 0) {
+    <section class="cart-empty">
+      <span aria-hidden="true">GX</span>
+      <div>
+        <h2>Seu carrinho está vazio</h2>
+        <p>Explore o catálogo e adicione os jogos que você quer levar.</p>
       </div>
-
-      <aside class="cart-delivery-note" aria-label="Informações da entrega">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          <path d="M12 3 4 7v5c0 4.8 3.2 7.7 8 9 4.8-1.3 8-4.2 8-9V7l-8-4Z"></path>
-          <path d="m9 12 2 2 4-4"></path>
-        </svg>
-        <div>
-          <strong>Entrega digital</strong>
-          <p>As instruções de acesso ficam disponíveis na sua conta após a confirmação.</p>
-        </div>
-      </aside>
+      <a routerLink="/categorias">Explorar catálogo</a>
     </section>
+  } @else {
+    @if (error()) {
+      <div class="cart-inline-error" role="alert">{{ error() }}</div>
+    }
 
-    <aside class="cart-summary" aria-labelledby="cart-summary-title">
-      <header>
-        <p>RESUMO DA COMPRA</p>
-        <h2 id="cart-summary-title">Valores</h2>
-      </header>
+    <div class="cart-layout">
+      <section class="cart-items" aria-labelledby="cart-items-title">
+        <header class="cart-section-heading">
+          <div>
+            <span>ITENS SELECIONADOS</span>
+            <h2 id="cart-items-title">Sua seleção</h2>
+          </div>
+          <div class="cart-section-actions">
+            <button type="button" [disabled]="clearing()" (click)="clear()">
+              {{ clearing() ? 'Limpando…' : 'Limpar carrinho' }}
+            </button>
+            <a routerLink="/categorias">Adicionar mais jogos</a>
+          </div>
+        </header>
 
-      <dl>
-        <div>
-          <dt>Subtotal ({{ previewItems.length }} itens)</dt>
-          <dd>{{ subtotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</dd>
+        <div class="cart-list">
+          @for (item of cartService.cart().items; track item.id) {
+            <article class="cart-item" [class.cart-item--unavailable]="!item.available">
+              <div class="cart-item__cover">
+                @if (item.coverUrl) {
+                  <img [src]="item.coverUrl" [alt]="'Capa de ' + item.name" />
+                } @else {
+                  <span aria-hidden="true">GX</span>
+                }
+              </div>
+
+              <div class="cart-item__info">
+                <p>{{ item.category }}</p>
+                <h3>{{ item.name }}</h3>
+                @if (item.available) {
+                  <span>Licença digital para sua conta</span>
+                } @else {
+                  <span class="cart-item__warning">Indisponível para compra</span>
+                }
+              </div>
+
+              <div class="cart-item__price">
+                <strong>{{ item.unitPrice | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+                <button type="button" [disabled]="busyItemId() !== null" (click)="remove(item)">
+                  {{ busyItemId() === item.id ? 'Removendo…' : 'Remover' }}
+                </button>
+              </div>
+            </article>
+          }
         </div>
-        <div>
-          <dt>Entrega digital</dt>
-          <dd>Grátis</dd>
+
+        <aside class="cart-delivery-note" aria-label="Informações da entrega">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M12 3 4 7v5c0 4.8 3.2 7.7 8 9 4.8-1.3 8-4.2 8-9V7l-8-4Z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <div>
+            <strong>Entrega digital</strong>
+            <p>As instruções de acesso ficam disponíveis na sua conta após a confirmação.</p>
+          </div>
+        </aside>
+      </section>
+
+      <aside class="cart-summary" aria-labelledby="cart-summary-title">
+        <header>
+          <p>RESUMO DA COMPRA</p>
+          <h2 id="cart-summary-title">Valores</h2>
+        </header>
+
+        <dl>
+          <div>
+            <dt>Subtotal ({{ cartService.itemsCount() }} itens)</dt>
+            <dd>{{ cartService.cart().subtotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</dd>
+          </div>
+          @if (cartService.cart().discount > 0) {
+            <div class="cart-discount">
+              <dt>Desconto</dt>
+              <dd>− {{ cartService.cart().discount | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Entrega digital</dt>
+            <dd>Grátis</dd>
+          </div>
+        </dl>
+
+        @if (cartService.cart().coupon; as coupon) {
+          <div class="cart-applied-coupon">
+            <div><span>Cupom aplicado</span><strong>{{ coupon.code }}</strong></div>
+            <button type="button" [disabled]="couponBusy()" (click)="removeCoupon()">Remover</button>
+          </div>
+        } @else {
+          <form class="cart-coupon" (ngSubmit)="applyCoupon()">
+            <label for="coupon">Cupom de desconto</label>
+            <div>
+              <input id="coupon" name="coupon" [(ngModel)]="couponCode" autocomplete="off" placeholder="Ex.: GAMESX10" />
+              <button type="submit" [disabled]="couponBusy()">{{ couponBusy() ? 'Aplicando…' : 'Aplicar' }}</button>
+            </div>
+          </form>
+        }
+        @if (couponMessage()) {
+          <p class="cart-coupon-message" role="status">{{ couponMessage() }}</p>
+        }
+
+        <div class="cart-total">
+          <span>Total</span>
+          <strong>{{ cartService.cart().total | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
         </div>
-      </dl>
 
-      <form class="cart-coupon">
-        <label for="coupon">Cupom de desconto</label>
-        <div>
-          <input id="coupon" name="coupon" autocomplete="off" placeholder="Digite o código" />
-          <button type="button">Aplicar</button>
-        </div>
-      </form>
+        <button
+          class="cart-checkout"
+          type="button"
+          [disabled]="checkingOut() || busyItemId() !== null"
+          (click)="checkout()"
+        >{{ checkingOut() ? 'Concluindo compra…' : 'Concluir compra' }}</button>
 
-      <div class="cart-total">
-        <span>Total</span>
-        <strong>{{ total | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
-      </div>
-
-      <button class="cart-checkout" type="button">Ir para o pagamento</button>
-
-      <p class="cart-security">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          <rect x="5" y="10" width="14" height="11" rx="2"></rect>
-          <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-        </svg>
-        Ambiente seguro. Seus dados são protegidos durante o pagamento.
-      </p>
-    </aside>
-  </div>
+        <p class="cart-security">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+          </svg>
+          Compra demonstrativa: o pedido é confirmado sem cobrança real.
+        </p>
+      </aside>
+    </div>
+  }
 </main>

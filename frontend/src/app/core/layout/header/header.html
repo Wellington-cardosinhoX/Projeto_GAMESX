@@ -187,7 +187,7 @@
 
         <button class="header__cart btn button-primary" routerLink="/carrinho">
           <img src="/assets/img/Carrinho.png" alt="carrinho de compras" />
-          <span>Carrinho 0</span>
+          <span>Carrinho {{ auth.isLoggedIn() ? cart.itemsCount() : 0 }}</span>
         </button>
       </div>
     </div>

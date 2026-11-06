@@ -4,6 +4,34 @@
   background: var(--color-background);
 }
 
+.orders-purchase-success {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border-left: 2px solid #75d8b2;
+  background: rgb(117 216 178 / 8%);
+  color: #dbe9e3;
+}
+
+.orders-purchase-success strong {
+  font-family: var(--font-heading);
+  font-size: 13px;
+}
+
+.orders-purchase-success p {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.orders-purchase-success button {
+  color: #9cb8ac;
+  font-size: 22px;
+}
+
 .orders-page {
   width: min(100%, 1440px);
   margin-inline: auto;

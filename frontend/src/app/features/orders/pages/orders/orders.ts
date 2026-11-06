@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe, registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { OrderService, PurchaseOrder } from '../../../../shared/services/order';
 
@@ -21,18 +21,19 @@ type StatusPresentation = {
 })
 export class Orders implements OnInit {
   private orderService = inject(OrderService);
+  checkoutSuccess = signal(!!inject(Router).getCurrentNavigation()?.extras.state?.['checkoutSuccess']);
   orders = signal<PurchaseOrder[]>([]);
   loading = signal(true);
   error = signal('');
   currentPage = signal(1);
   lastPage = signal(1);
   total = signal(0);
-  readonly trackingSteps = ['Pedido recebido', 'Pagamento confirmado', 'Em trânsito', 'Entregue'];
+  readonly trackingSteps = ['Pedido recebido', 'Pagamento confirmado'];
   private readonly statuses: Record<string, StatusPresentation> = {
     pendente: { label: 'Aguardando pagamento', tone: 'pending', step: 1 },
     pago: { label: 'Pagamento confirmado', tone: 'paid', step: 2 },
-    enviado: { label: 'Em trânsito', tone: 'shipping', step: 3 },
-    entregue: { label: 'Entregue', tone: 'success', step: 4 },
+    enviado: { label: 'Disponível na conta', tone: 'success', step: 2 },
+    entregue: { label: 'Disponível na conta', tone: 'success', step: 2 },
     cancelado: { label: 'Cancelado', tone: 'danger', step: 0 },
   };
 

@@ -12,6 +12,12 @@
   </header>
 
   <section class="orders-content" aria-labelledby="orders-history-title">
+    @if (checkoutSuccess()) {
+      <div class="orders-purchase-success" role="status">
+        <div><strong>Compra concluída</strong><p>Seu pedido foi confirmado e já aparece no histórico.</p></div>
+        <button type="button" aria-label="Fechar mensagem" (click)="checkoutSuccess.set(false)">×</button>
+      </div>
+    }
     <header class="orders-content__header">
       <div>
         <p class="orders-section-label">REGISTRO DE COMPRAS</p>
@@ -110,7 +116,7 @@
                       <h3>{{ item.name }}</h3>
                     </div>
                     <strong class="order-product__price">
-                      {{ item.unitPrice | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                      {{ item.lineTotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
                     </strong>
                   </article>
                 }

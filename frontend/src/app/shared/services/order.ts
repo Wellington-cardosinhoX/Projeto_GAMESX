@@ -6,6 +6,8 @@ export interface OrderItem {
   productId: number | null;
   name: string;
   unitPrice: number;
+  quantity: number;
+  lineTotal: number;
   coverUrl: string | null;
 }
 

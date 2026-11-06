@@ -4,6 +4,7 @@ import localePt from '@angular/common/locales/pt';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CatalogCategory, CatalogService, PopularProduct } from '../../../../shared/services/catalog';
+import { CartService } from '../../../../shared/services/cart';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -18,6 +19,7 @@ export class Home {
   private document = inject(DOCUMENT);
   private destroyRef = inject(DestroyRef);
   private catalog = inject(CatalogService);
+  private cart = inject(CartService);
   categories = signal<CatalogCategory[]>([]);
   loadingCategories = signal(false);
   categoriesError = signal(false);
@@ -27,6 +29,8 @@ export class Home {
   popularError = signal(false);
   popularPage = signal(0);
   popularDirection = signal<'next' | 'previous'>('next');
+  addingProductId = signal<number | null>(null);
+  cartFeedback = signal('');
   private readonly popularPageSize = 4;
   visiblePopular = computed(() => this.popularProducts().slice(this.popularPage() * this.popularPageSize, (this.popularPage() + 1) * this.popularPageSize));
   hasNextPopular = computed(() => (this.popularPage() + 1) * this.popularPageSize < this.popularProducts().length);
@@ -104,5 +108,20 @@ export class Home {
       next: categories => this.categories.set(categories),
       error: () => this.categoriesError.set(true),
     });
+  }
+
+  addToCart(productId: number) {
+    if (this.addingProductId() !== null) return;
+    this.addingProductId.set(productId);
+    this.cartFeedback.set('');
+    this.cart
+      .add(productId)
+      .pipe(finalize(() => this.addingProductId.set(null)))
+      .subscribe({
+        next: () => this.cartFeedback.set('Jogo adicionado ao carrinho.'),
+        error: (error) => {
+          if (error.status !== 401) this.cartFeedback.set('Não foi possível adicionar o jogo.');
+        },
+      });
   }
 }

@@ -3,8 +3,9 @@ import { CurrencyPipe, DOCUMENT, registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, catchError, combineLatest, of, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, finalize, of, switchMap, tap } from 'rxjs';
 import { CatalogService, ProductDetails } from '../../../../shared/services/catalog';
+import { CartService } from '../../../../shared/services/cart';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -18,6 +19,7 @@ registerLocaleData(localePt, 'pt-BR');
 export class GameDetails {
   private document = inject(DOCUMENT);
   private catalog = inject(CatalogService);
+  private cart = inject(CartService);
   private route = inject(ActivatedRoute);
   private refresh = new BehaviorSubject(0);
   product = signal<ProductDetails | null>(null);
@@ -41,6 +43,8 @@ export class GameDetails {
   loading = signal(true);
   error = signal('');
   notFound = signal(false);
+  addingToCart = signal(false);
+  cartFeedback = signal('');
   backParams = this.route.snapshot.queryParams;
 
   constructor() {
@@ -129,5 +133,17 @@ export class GameDetails {
   scrollToTop() {
     this.document.documentElement.scrollTop = 0;
     this.document.body.scrollTop = 0;
+  }
+
+  addToCart(productId: number) {
+    if (this.addingToCart()) return;
+    this.addingToCart.set(true);
+    this.cartFeedback.set('');
+    this.cart.add(productId).pipe(finalize(() => this.addingToCart.set(false))).subscribe({
+      next: () => this.cartFeedback.set('Jogo adicionado ao carrinho.'),
+      error: error => {
+        if (error.status !== 401) this.cartFeedback.set('Não foi possível adicionar o jogo.');
+      },
+    });
   }
 }

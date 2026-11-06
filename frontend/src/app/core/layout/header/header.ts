@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Notifications } from '../../services/notifications';
+import { CartService } from '../../../shared/services/cart';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, DatePipe],
@@ -13,6 +14,7 @@ import { Notifications } from '../../services/notifications';
 export class Header implements OnInit {
   auth = inject(Auth);
   notifications = inject(Notifications);
+  cart = inject(CartService);
   private element = inject(ElementRef);
   open = signal<'profile' | 'notifications' | null>(null);
   notificationError = signal('');
@@ -22,6 +24,7 @@ export class Header implements OnInit {
     if (this.auth.isLoggedIn()) {
       this.auth.refreshUser().subscribe({ error: () => {} });
       this.loadNotifications();
+      this.cart.load().subscribe({ error: () => {} });
     }
   }
   initials() {

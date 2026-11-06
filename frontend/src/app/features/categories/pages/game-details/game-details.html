@@ -140,9 +140,10 @@
       <div class="buy-game">
         <div class="buy-game-about">
           <span>Comprar {{ game.name }}</span>
-          <button class="btn button-primary">
-            + Carrinho
+          <button class="btn button-primary" type="button" [disabled]="addingToCart()" (click)="addToCart(game.id)">
+            {{ addingToCart() ? 'Adicionando…' : '+ Carrinho' }}
           </button>
+          @if (cartFeedback()) { <p role="status">{{ cartFeedback() }}</p> }
         </div>
       </div>   
     </section>

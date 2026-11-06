@@ -3,9 +3,10 @@ import { CurrencyPipe, registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, finalize, map, of, switchMap, tap } from 'rxjs';
 import { CatalogCategory, CatalogService } from '../../../../shared/services/catalog';
 import { Product } from '../../../../shared/models/product.model';
+import { CartService } from '../../../../shared/services/cart';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -18,6 +19,7 @@ registerLocaleData(localePt, 'pt-BR');
 })
 export class Category {
   private catalog = inject(CatalogService);
+  private cart = inject(CartService);
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
   private refresh = new BehaviorSubject(0);
@@ -30,6 +32,8 @@ export class Category {
   total = signal(0);
   page = signal(1);
   lastPage = signal(1);
+  addingProductId = signal<number | null>(null);
+  cartFeedback = signal('');
   title = computed(() => this.categories().find(category => category.slug === this.selected())?.name ?? (this.selected() ? 'Categoria' : 'Todos os produtos'));
 
   constructor() {
@@ -67,6 +71,18 @@ export class Category {
   }
 
   retry() { this.refresh.next(this.refresh.value + 1); }
+
+  addToCart(productId: number) {
+    if (this.addingProductId() !== null) return;
+    this.addingProductId.set(productId);
+    this.cartFeedback.set('');
+    this.cart.add(productId).pipe(finalize(() => this.addingProductId.set(null))).subscribe({
+      next: () => this.cartFeedback.set('Jogo adicionado ao carrinho.'),
+      error: error => {
+        if (error.status !== 401) this.cartFeedback.set('Não foi possível adicionar o jogo.');
+      },
+    });
+  }
 
   private parsePage(value: string | null) {
     const page = Number(value);
