@@ -52,4 +52,37 @@ describe('Header', () => {
     expect(auth.isLoggedIn()).toBe(false);
     expect(auth.user()).toBeNull();
   });
+
+  it('searches the catalog and exposes useful discovery menus', () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#store-search');
+    input.value = '  Cyber Quest  ';
+    input.dispatchEvent(new Event('input'));
+    fixture.nativeElement.querySelector('.header__search').dispatchEvent(new Event('submit'));
+
+    expect(navigate).toHaveBeenCalledWith(['/categorias'], {
+      queryParams: { busca: 'Cyber Quest' },
+    });
+
+    fixture.nativeElement.querySelector('#explore-trigger').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#explore-menu').textContent).toContain(
+      'Catálogo completo',
+    );
+    expect(fixture.nativeElement.querySelector('#explore-menu').textContent).toContain(
+      'Menor preço',
+    );
+
+    fixture.nativeElement.querySelector('#recommendations-trigger').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#recommendations-menu').textContent).toContain(
+      'Mais vendidos',
+    );
+    expect(fixture.nativeElement.querySelector('#recommendations-menu').textContent).toContain(
+      'Até R$ 50',
+    );
+  });
 });

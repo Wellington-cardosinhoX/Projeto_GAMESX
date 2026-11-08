@@ -1,24 +1,27 @@
 import { CurrencyPipe, registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
-import { CartService } from '../../../../shared/services/cart';
+import {
+  CartService,
+  CheckoutPaymentPayload,
+  CheckoutPaymentResult,
+  PaymentMethod,
+} from '../../../../shared/services/cart';
 
 registerLocaleData(localePt, 'pt-BR');
 
 type CheckoutStep = 1 | 2 | 3;
-type PaymentMethod = 'credit' | 'pix' | 'boleto';
-
 @Component({
   selector: 'app-checkout',
   imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
 })
-export class Checkout implements OnInit {
+export class Checkout implements OnInit, OnDestroy {
   readonly cartService = inject(CartService);
   readonly auth = inject(Auth);
   private fb = inject(FormBuilder);
@@ -29,6 +32,8 @@ export class Checkout implements OnInit {
   loadError = signal('');
   submitting = signal(false);
   submitError = signal('');
+  checkoutResult = signal<CheckoutPaymentResult | null>(null);
+  private redirectTimeout: ReturnType<typeof setTimeout> | null = null;
 
   identificationForm = this.fb.nonNullable.group({
     name: [this.auth.user()?.name ?? '', [Validators.required, Validators.maxLength(100)]],
@@ -60,6 +65,10 @@ export class Checkout implements OnInit {
 
   ngOnInit() {
     this.loadCart();
+  }
+
+  ngOnDestroy() {
+    this.clearRedirectTimeout();
   }
 
   loadCart() {
@@ -114,12 +123,27 @@ export class Checkout implements OnInit {
     this.submitting.set(true);
     this.submitError.set('');
     this.cartService
-      .checkout()
+      .checkout(this.paymentPayload())
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/pedidos'], { state: { checkoutSuccess: true } }),
+        next: (response) => {
+          this.checkoutResult.set(response.payment);
+          this.scrollToTop();
+          this.redirectTimeout = setTimeout(() => this.goToOrders(), 2800);
+        },
         error: (error) => this.submitError.set(this.apiMessage(error)),
       });
+  }
+
+  goToOrders() {
+    const payment = this.checkoutResult();
+    this.clearRedirectTimeout();
+    this.router.navigate(['/pedidos'], {
+      state: {
+        checkoutSuccess: payment?.status === 'aprovado',
+        checkoutPending: payment?.status === 'pendente',
+      },
+    });
   }
 
   formatCpf(event: Event) {
@@ -157,6 +181,22 @@ export class Checkout implements OnInit {
       /^(0[1-9]|1[0-2])\/\d{2}$/.test(values.expiry) &&
       /^\d{3,4}$/.test(values.cvv)
     );
+  }
+
+  private paymentPayload(): CheckoutPaymentPayload {
+    const method = this.selectedMethod();
+    const cardNumber = this.paymentForm.controls.cardNumber.value.replace(/\D/g, '');
+
+    return {
+      method,
+      ...(method === 'credit' ? { card_last_four: cardNumber.slice(-4) } : {}),
+    };
+  }
+
+  private clearRedirectTimeout() {
+    if (this.redirectTimeout === null) return;
+    clearTimeout(this.redirectTimeout);
+    this.redirectTimeout = null;
   }
 
   private scrollToTop() {

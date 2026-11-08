@@ -7,6 +7,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CatalogController extends Controller
 {
@@ -51,13 +52,47 @@ class CatalogController extends Controller
     {
         $filters = $request->validate([
             'category' => ['nullable', 'string', 'max:255', 'exists:categories,slug'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(['recentes', 'mais-vendidos', 'menor-preco', 'maior-preco'])],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        return ProductResource::collection(Product::query()->where('status', 'ativo')
+        $search = trim($filters['search'] ?? '');
+        $sort = $filters['sort'] ?? 'recentes';
+
+        $products = Product::query()->where('status', 'ativo')
             ->with(['category', 'images'])
             ->when($filters['category'] ?? null, function ($query, $slug) {
                 $query->whereHas('category', fn ($category) => $category->where('slug', $slug));
-            })->orderByDesc('id')->paginate(12));
+            })
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('sku', 'like', '%'.$search.'%')
+                        ->orWhereHas('category', fn ($category) => $category->where('name', 'like', '%'.$search.'%'));
+                });
+            })
+            ->when(
+                array_key_exists('max_price', $filters),
+                fn ($query) => $query->where('price', '<=', $filters['max_price']),
+            );
+
+        match ($sort) {
+            'mais-vendidos' => $products
+                ->withSum(['orderItems as recent_sales_count' => function ($query) {
+                    $query->whereHas('order', function ($order) {
+                        $order->whereIn('status', ['pago', 'enviado'])
+                            ->where('created_at', '>=', now()->subDays(30));
+                    });
+                }], 'quantity')
+                ->orderByDesc('recent_sales_count')
+                ->orderByDesc('id'),
+            'menor-preco' => $products->orderBy('price')->orderByDesc('id'),
+            'maior-preco' => $products->orderByDesc('price')->orderByDesc('id'),
+            default => $products->orderByDesc('id'),
+        };
+
+        return ProductResource::collection($products->paginate(12));
     }
 }

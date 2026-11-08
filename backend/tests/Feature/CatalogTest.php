@@ -95,5 +95,40 @@ class CatalogTest extends TestCase
         $this->getJson('/api/products?category=inexistente')->assertUnprocessable();
         $this->getJson('/api/products?category=vazia')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/products?page=-1')->assertUnprocessable();
+        $this->getJson('/api/products?sort=aleatorio')->assertUnprocessable();
+        $this->getJson('/api/products?max_price=-1')->assertUnprocessable();
+    }
+
+    public function test_guest_can_search_catalog_and_combine_price_filters(): void
+    {
+        $adventure = Category::create(['name' => 'Aventura', 'slug' => 'aventura']);
+        $race = Category::create(['name' => 'Corrida', 'slug' => 'corrida']);
+        $cheaper = Product::create(['name' => 'Quest Econômica', 'sku' => 'QUEST-1', 'price' => 40, 'status' => 'ativo', 'category_id' => $adventure->id]);
+        $expensive = Product::create(['name' => 'Quest Deluxe', 'sku' => 'QUEST-2', 'price' => 90, 'status' => 'ativo', 'category_id' => $adventure->id]);
+        Product::create(['name' => 'Quest Premium', 'sku' => 'QUEST-3', 'price' => 150, 'status' => 'ativo', 'category_id' => $adventure->id]);
+        Product::create(['name' => 'Velocidade', 'sku' => 'RACE-1', 'price' => 30, 'status' => 'ativo', 'category_id' => $race->id]);
+
+        $this->getJson('/api/products?search=quest&sort=menor-preco&max_price=100')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.id', $cheaper->id)
+            ->assertJsonPath('data.1.id', $expensive->id)
+            ->assertJsonPath('meta.total', 2);
+    }
+
+    public function test_guest_can_sort_catalog_by_recent_sales(): void
+    {
+        $category = Category::create(['name' => 'Aventura', 'slug' => 'aventura']);
+        $user = User::factory()->create();
+        $regular = Product::create(['name' => 'Regular', 'sku' => 'SALE-1', 'price' => 40, 'status' => 'ativo', 'category_id' => $category->id]);
+        $bestSeller = Product::create(['name' => 'Mais vendido', 'sku' => 'SALE-2', 'price' => 80, 'status' => 'ativo', 'category_id' => $category->id]);
+        $order = Order::create(['user_id' => $user->id, 'total' => 160, 'status' => 'pago']);
+        $order->items()->create(['product_id' => $bestSeller->id, 'unit_price' => 80, 'quantity' => 2]);
+
+        $this->getJson('/api/products?sort=mais-vendidos')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $bestSeller->id)
+            ->assertJsonPath('data.0.recentSales', 2)
+            ->assertJsonPath('data.1.id', $regular->id);
     }
 }

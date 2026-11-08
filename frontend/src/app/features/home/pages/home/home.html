@@ -51,18 +51,6 @@
             <div class="home-preorder__summary"><p class="home-preorder__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p><p class="home-preorder__release">{{ product.category }}</p></div>
           </aside>
         </div>
-        @if (heroProducts().length > 1) {
-          <div class="home-container home-hero__controls" aria-label="Controles do banner">
-            <button class="home-icon-button" type="button" (click)="previousHero()" aria-label="Destaque anterior"><svg class="home-icon" aria-hidden="true"><use href="#home-icon-arrow-left"></use></svg></button>
-            <div class="home-hero__dots">
-              @for (slide of heroProducts(); track slide.id; let i = $index) {
-                <button class="home-hero__dot" [class.is-active]="heroIndex() === i" [attr.aria-current]="heroIndex() === i ? 'true' : null" [attr.aria-label]="'Mostrar ' + slide.name" type="button" (click)="selectHero(i)"></button>
-              }
-            </div>
-            <button class="home-icon-button" type="button" (click)="nextHero()" aria-label="Próximo destaque"><svg class="home-icon" aria-hidden="true"><use href="#home-icon-arrow-right"></use></svg></button>
-            <button class="home-hero__pause home-button home-button--secondary" type="button" [attr.aria-pressed]="heroPaused()" (click)="heroPaused.set(!heroPaused())">{{ heroPaused() ? 'Reproduzir' : 'Pausar' }}</button>
-          </div>
-        }
       } 
     </section>
   

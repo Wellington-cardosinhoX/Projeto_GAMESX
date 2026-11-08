@@ -27,7 +27,7 @@
 
     @if (auth.isLoggedIn()) {
       <div class="account-actions">
-        <div class="account-popover">
+        <div class="account-popover header-popover">
           <button
             id="notifications-trigger"
             class="notification-trigger"
@@ -98,7 +98,7 @@
             </section>
           }
         </div>
-        <div class="account-popover">
+        <div class="account-popover header-popover">
           <button
             id="profile-trigger"
             class="profile-trigger"
@@ -134,6 +134,9 @@
               </div>
               <a routerLink="/pedidos" (click)="open.set(null)">Meus pedidos</a>
               <a routerLink="/perfil" (click)="open.set(null)">Gerenciar perfil</a>
+              @if (auth.isAdmin()) {
+                <a routerLink="admin/dashboard" (click)="open.set(null)">Ir para a área admistrativa</a>
+              }
               <button class="logout-button" type="button" (click)="logout()">Sair da conta</button>
             </div>
           }
@@ -154,36 +157,115 @@
   <div class="header__bottom">
     <div class="header__row">
       <div class="header-bottom__recommendation">
-        <div class="header-exp__dropdown">
-          <select class="header__select" aria-label="Explorar">
-            <option value="">Explorar</option>
-            <option value="lancamentos">Lançamentos</option>
-            <option value="mais-vendidos">Mais vendidos</option>
-            <option value="promocoes">Promoções</option>
-          </select>
-
-          <img class="setinha-exploration__dropdown" src="/assets/img/SetinhaDropDown.png" />
+        <div class="header-menu header-popover">
+          <button
+            id="explore-trigger"
+            class="header-menu__trigger"
+            type="button"
+            [attr.aria-expanded]="open() === 'explore'"
+            aria-controls="explore-menu"
+            (click)="toggle('explore')"
+          >
+            Explorar
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (open() === 'explore') {
+            <nav id="explore-menu" class="header-menu__panel" aria-label="Explorar a loja">
+              <header><span>EXPLORAR</span><strong>Encontre seu próximo jogo</strong></header>
+              <a routerLink="/categorias" (click)="closeMenu()"
+                ><strong>Catálogo completo</strong><small>Todos os jogos disponíveis</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'recentes' }"
+                (click)="closeMenu()"
+                ><strong>Novidades</strong><small>Os títulos adicionados recentemente</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'menor-preco' }"
+                (click)="closeMenu()"
+                ><strong>Menor preço</strong><small>Comece pelas opções mais acessíveis</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'maior-preco' }"
+                (click)="closeMenu()"
+                ><strong>Edições premium</strong><small>Veja os maiores lançamentos</small></a
+              >
+            </nav>
+          }
         </div>
 
-        <div class="header-recom___dropdown" style="display: flex; align-items: center">
-          <select class="header__select recom" aria-label="Explorar">
-            <option value="">Recomendações</option>
-            <option value="lancamentos">Lançamentos</option>
-            <option value="mais-vendidos">Mais vendidos</option>
-            <option value="promocoes">Promoções</option>
-          </select>
-
-          <img class="setinha-recommendation__dropdown" src="/assets/img/SetinhaDropDown.png" />
+        <div class="header-menu header-popover">
+          <button
+            id="recommendations-trigger"
+            class="header-menu__trigger"
+            type="button"
+            [attr.aria-expanded]="open() === 'recommendations'"
+            aria-controls="recommendations-menu"
+            (click)="toggle('recommendations')"
+          >
+            Recomendações
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (open() === 'recommendations') {
+            <nav
+              id="recommendations-menu"
+              class="header-menu__panel"
+              aria-label="Recomendações da loja"
+            >
+              <header>
+                <span>SELEÇÕES GAMESX</span><strong>Atalhos que ajudam a escolher</strong>
+              </header>
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'mais-vendidos' }"
+                (click)="closeMenu()"
+                ><strong>Mais vendidos</strong
+                ><small>Preferidos dos jogadores nos últimos 30 dias</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'menor-preco', precoMax: 50 }"
+                (click)="closeMenu()"
+                ><strong>Até R$ 50</strong><small>Boas opções para gastar menos</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'menor-preco', precoMax: 100 }"
+                (click)="closeMenu()"
+                ><strong>Até R$ 100</strong><small>Jogos selecionados por faixa de preço</small></a
+              >
+            </nav>
+          }
         </div>
       </div>
 
       <div class="header__actions">
-        <div class="header__search">
-          <input type="text" name="" id="" placeholder="Buscar na loja" />
+        <form
+          class="header__search"
+          role="search"
+          (submit)="submitSearch(); $event.preventDefault()"
+        >
+          <label class="sr-only" for="store-search">Buscar jogos na loja</label>
+          <input
+            id="store-search"
+            type="search"
+            name="storeSearch"
+            placeholder="Buscar na loja"
+            autocomplete="off"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
           <button class="header__search-btn btn button-primary" type="submit" aria-label="Buscar">
             <img src="/assets/img/Lupa.png" alt="" />
           </button>
-        </div>
+        </form>
 
         <button class="header__cart btn button-primary" routerLink="/carrinho">
           <img src="/assets/img/Carrinho.png" alt="carrinho de compras" />

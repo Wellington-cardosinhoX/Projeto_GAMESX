@@ -15,6 +15,10 @@ export interface PurchaseOrder {
   id: number;
   status: string;
   total: number;
+  payment: {
+    method: string | null;
+    transactionId: string | null;
+  };
   createdAt: string;
   updatedAt: string;
   itemsCount: number;

@@ -3,6 +3,25 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { PurchaseOrder } from './order';
 
+export type PaymentMethod = 'credit' | 'pix' | 'boleto';
+
+export interface CheckoutPaymentPayload {
+  method: PaymentMethod;
+  card_last_four?: string;
+}
+
+export interface CheckoutPaymentResult {
+  status: 'aprovado' | 'pendente';
+  transactionId: string;
+  message: string;
+}
+
+export interface CheckoutResponse {
+  data: PurchaseOrder;
+  message: string;
+  payment: CheckoutPaymentResult;
+}
+
 export interface CartItem {
   id: number;
   productId: number | null;
@@ -62,9 +81,7 @@ export class CartService {
   }
 
   clear() {
-    return this.http
-      .delete<{ message: string }>(`${this.api}/cart`)
-      .pipe(tap(() => this.reset()));
+    return this.http.delete<{ message: string }>(`${this.api}/cart`).pipe(tap(() => this.reset()));
   }
 
   applyCoupon(code: string) {
@@ -79,9 +96,9 @@ export class CartService {
       .pipe(tap((response) => this.cart.set(response.data)));
   }
 
-  checkout() {
+  checkout(payment: CheckoutPaymentPayload) {
     return this.http
-      .post<{ data: PurchaseOrder; message: string }>(`${this.api}/checkout`, {})
+      .post<CheckoutResponse>(`${this.api}/checkout`, { payment })
       .pipe(tap(() => this.reset()));
   }
 

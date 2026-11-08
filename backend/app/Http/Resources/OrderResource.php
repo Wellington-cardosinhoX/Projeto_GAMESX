@@ -18,6 +18,10 @@ class OrderResource extends JsonResource
             'id' => $this->id,
             'status' => $this->status,
             'total' => (float) $this->total,
+            'payment' => [
+                'method' => $this->payment_method,
+                'transactionId' => $this->payment_transaction_id,
+            ],
             'createdAt' => $this->created_at->toIso8601String(),
             'updatedAt' => $this->updated_at->toIso8601String(),
             'itemsCount' => (int) $this->items->sum('quantity'),

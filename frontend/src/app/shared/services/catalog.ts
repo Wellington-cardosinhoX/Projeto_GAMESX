@@ -15,6 +15,16 @@ export interface CatalogPage {
   meta: { current_page: number; last_page: number; total: number };
 }
 
+export type CatalogSort = 'recentes' | 'mais-vendidos' | 'menor-preco' | 'maior-preco';
+
+export interface CatalogFilters {
+  category?: string;
+  search?: string;
+  sort?: CatalogSort;
+  maxPrice?: number | null;
+  page?: number;
+}
+
 export interface PopularProduct extends Product {
   recentSales: number;
 }
@@ -38,7 +48,16 @@ export class CatalogService {
       `${this.api}/products/${encodeURIComponent(id)}`,
     );
   }
-  products(category = '', page = 1) {
-    return this.http.get<CatalogPage>(`${this.api}/products`, { params: { category, page } });
+  products(filters: CatalogFilters = {}) {
+    const params: Record<string, string | number> = { page: filters.page ?? 1 };
+
+    if (filters.category) params['category'] = filters.category;
+    if (filters.search) params['search'] = filters.search;
+    if (filters.sort) params['sort'] = filters.sort;
+    if (filters.maxPrice !== null && filters.maxPrice !== undefined) {
+      params['max_price'] = filters.maxPrice;
+    }
+
+    return this.http.get<CatalogPage>(`${this.api}/products`, { params });
   }
 }

@@ -1,6 +1,6 @@
 ﻿import { Component, ElementRef, HostListener, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Notifications } from '../../services/notifications';
 import { CartService } from '../../../shared/services/cart';
@@ -16,7 +16,9 @@ export class Header implements OnInit {
   notifications = inject(Notifications);
   cart = inject(CartService);
   private element = inject(ElementRef);
-  open = signal<'profile' | 'notifications' | null>(null);
+  private router = inject(Router);
+  open = signal<'profile' | 'notifications' | 'explore' | 'recommendations' | null>(null);
+  searchTerm = signal('');
   notificationError = signal('');
   loading = signal(false);
   marking = signal(false);
@@ -36,7 +38,7 @@ export class Header implements OnInit {
       .join('')
       .toUpperCase();
   }
-  toggle(panel: 'profile' | 'notifications') {
+  toggle(panel: 'profile' | 'notifications' | 'explore' | 'recommendations') {
     this.open.set(this.open() === panel ? null : panel);
     if (this.open() === 'notifications') this.loadNotifications();
   }
@@ -66,9 +68,22 @@ export class Header implements OnInit {
     this.notifications.clear();
     this.auth.logout();
   }
+  updateSearch(event: Event) {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+  submitSearch() {
+    const search = this.searchTerm().trim();
+    this.open.set(null);
+    this.router.navigate(['/categorias'], {
+      queryParams: search ? { busca: search } : {},
+    });
+  }
+  closeMenu() {
+    this.open.set(null);
+  }
   @HostListener('document:click', ['$event'])
   closeOutside(event: MouseEvent) {
-    if (!(event.target instanceof Element) || !event.target.closest('.account-popover'))
+    if (!(event.target instanceof Element) || !event.target.closest('.header-popover'))
       this.open.set(null);
   }
   @HostListener('document:keydown.escape')

@@ -11,21 +11,25 @@ class Order extends Model
     protected $fillable = [
         'user_id',
         'total',
-        'status'
+        'status',
+        'payment_method',
+        'payment_transaction_id',
     ];
 
-    public function user(): BelongsTo {
+    public function user(): BelongsTo
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function items(): HasMany {
+    public function items(): HasMany
+    {
         return $this->hasMany(OrderItem::class);
     }
 
     protected function casts(): array
     {
         return [
-            'total' => 'float'
+            'total' => 'float',
         ];
     }
 }
