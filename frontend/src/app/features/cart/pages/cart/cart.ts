@@ -21,7 +21,6 @@ export class Cart implements OnInit {
   error = signal('');
   busyItemId = signal<number | null>(null);
   clearing = signal(false);
-  checkingOut = signal(false);
   couponBusy = signal(false);
   couponCode = '';
   couponMessage = signal('');
@@ -95,17 +94,9 @@ export class Cart implements OnInit {
       });
   }
 
-  checkout() {
-    if (this.checkingOut() || this.cartService.itemsCount() === 0) return;
-    this.checkingOut.set(true);
-    this.error.set('');
-    this.cartService
-      .checkout()
-      .pipe(finalize(() => this.checkingOut.set(false)))
-      .subscribe({
-        next: () => this.router.navigate(['/pedidos'], { state: { checkoutSuccess: true } }),
-        error: (error) => this.error.set(this.apiMessage(error)),
-      });
+  goToCheckout() {
+    if (this.cartService.itemsCount() === 0) return;
+    this.router.navigate(['/checkout']);
   }
 
   private apiMessage(error: any): string {

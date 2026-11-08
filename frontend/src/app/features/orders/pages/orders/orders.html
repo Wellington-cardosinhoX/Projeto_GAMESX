@@ -90,8 +90,22 @@
             <div class="order__details">
               @if (order.status.toLocaleLowerCase('pt-BR') === 'cancelado') {
                 <p class="order-cancelled">Este pedido foi cancelado e não seguirá para entrega.</p>
+              } @else if (paymentConfirmed(order)) {
+                <section class="order-progress order-progress--confirmed" aria-label="Compra confirmada">
+                  <span class="order-progress__verified" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M12 3.5 14.2 5l2.7-.1.8 2.6 2.2 1.6-.9 2.5.9 2.5-2.2 1.6-.8 2.6-2.7-.1L12 20.5l-2.2-1.3-2.7.1-.8-2.6-2.2-1.6.9-2.5-.9-2.5 2.2-1.6.8-2.6 2.7.1L12 3.5Z"></path>
+                      <path d="m8.5 12.1 2.2 2.2 4.8-4.8"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span>Pagamento aprovado</span>
+                    <strong>Compra confirmada com sucesso</strong>
+                    <p>Recebemos o pagamento. Sua licença digital já está disponível na sua conta.</p>
+                  </div>
+                </section>
               } @else {
-                <ol class="order-progress" [attr.aria-label]="'Andamento: ' + status(order).label">
+                <ol class="order-progress order-progress--pending" [attr.aria-label]="'Andamento: ' + status(order).label">
                   @for (step of trackingSteps; track step; let position = $index) {
                     <li [class.is-complete]="position < status(order).step">
                       <span aria-hidden="true"></span>

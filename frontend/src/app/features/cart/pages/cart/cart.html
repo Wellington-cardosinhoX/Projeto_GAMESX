@@ -134,16 +134,16 @@
         <button
           class="cart-checkout"
           type="button"
-          [disabled]="checkingOut() || busyItemId() !== null"
-          (click)="checkout()"
-        >{{ checkingOut() ? 'Concluindo compra…' : 'Concluir compra' }}</button>
+          [disabled]="busyItemId() !== null"
+          (click)="goToCheckout()"
+        >Ir para o checkout</button>
 
         <p class="cart-security">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <rect x="5" y="10" width="14" height="11" rx="2"></rect>
             <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
           </svg>
-          Compra demonstrativa: o pedido é confirmado sem cobrança real.
+          Revise seus dados e a forma de pagamento na próxima etapa.
         </p>
       </aside>
     </div>

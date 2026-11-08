@@ -55,9 +55,10 @@ describe('Orders', () => {
     const page: HTMLElement = fixture.nativeElement;
     expect(page.querySelector('.order__identity')?.textContent).toContain('GX-000042');
     expect(page.querySelector('.order-status')?.textContent).toContain('Disponível na conta');
-    expect(page.querySelectorAll('.order-progress li')).toHaveLength(2);
-    expect(page.querySelector('.order-progress')?.textContent).not.toContain('Em trânsito');
-    expect(page.querySelector('.order-progress')?.textContent).not.toContain('Entregue');
+    expect(page.querySelector('.order-progress--confirmed')?.textContent).toContain(
+      'Compra confirmada com sucesso',
+    );
+    expect(page.querySelector('.order-progress__verified svg')).toBeTruthy();
     expect(page.querySelector('.order-product__info')?.textContent).toContain('Cyber Quest');
     expect(page.querySelector<HTMLImageElement>('.order-product__cover img')?.src).toBe(
       'http://localhost:8000/storage/products/cyber-quest.jpg',

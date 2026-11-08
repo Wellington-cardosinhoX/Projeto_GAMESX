@@ -79,6 +79,10 @@ export class Orders implements OnInit {
     };
   }
 
+  paymentConfirmed(order: PurchaseOrder) {
+    return ['pago', 'enviado', 'entregue'].includes(order.status.toLocaleLowerCase('pt-BR'));
+  }
+
   itemLabel(count: number) {
     return count === 1 ? '1 item' : `${count} itens`;
   }
