@@ -47,6 +47,7 @@ tbody tr:hover { background: #0f1c2f; }
 .notice.success { color: #a1dfbe; background: #10261e; border-color: #294d3d; }
 .notice.error { color: #edb6b6; background: #2a1d25; border-color: #61414a; }
 dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid #34435a; border-radius: 10px; background: #0e192a; color: #edf2fa; font: inherit; }
+dialog[open] { position: fixed; inset: 0; margin: auto; overflow-y: auto; }
 dialog::backdrop { background: rgb(0 5 15 / 75%); }
 .dialog-header { padding: 24px; border-bottom: 1px solid #29374c; }
 .dialog-header h2 { font-size: 21px; margin-top: 4px; }
