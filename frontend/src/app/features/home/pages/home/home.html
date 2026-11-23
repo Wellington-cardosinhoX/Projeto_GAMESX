@@ -21,10 +21,6 @@
           ></path>
         </symbol>
   
-        <symbol id="home-icon-mail" viewBox="0 0 24 24">
-          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-        </symbol>
       </defs>
     </svg>
   
@@ -173,213 +169,87 @@
       </div>
     </section>
 
-    <!-- =========================
-         AQUISIÇÕES E MAIS VENDIDOS
-         ========================= -->
+    <!-- AQUISIÇÕES E MAIS VENDIDOS -->
     <section class="home-section home-feeds" aria-label="Novidades e ranking">
       <div class="home-container home-feeds__grid">
-  
-        <!-- Últimas aquisições -->
         <div class="home-feed">
           <div class="home-section__heading">
-            <p class="home-system">
-              [FEED_SYNCED] LANÇAMENTOS RECENTES
-            </p>
-  
-            <h2 class="home-section__title home-section__title--feed">
-              ÚLTIMAS AQUISIÇÕES
-            </h2>
+            <p class="home-system">RECÉM-ADICIONADOS AO CATÁLOGO</p>
+            <h2 class="home-section__title home-section__title--feed">ÚLTIMAS AQUISIÇÕES</h2>
           </div>
-  
-          <div class="home-acquisitions">
-  
-            <article class="home-acquisition">
-              <div class="home-acquisition__media" aria-hidden="true"></div>
-  
-              <div class="home-acquisition__info">
-                <div class="home-acquisition__meta">
-                  <span class="home-acquisition__badge">NOVO</span>
-                  <p class="home-acquisition__publisher">
-                    EA (Electronic Arts)
-                  </p>
-                </div>
-  
-                <h3 class="home-acquisition__title">Starwars</h3>
+          <div class="home-acquisitions" [attr.aria-busy]="loadingRecent()" aria-live="polite">
+            @if (loadingRecent()) {
+              <p class="home-feed__message" role="status">Carregando novidades…</p>
+            } @else if (recentError()) {
+              <div class="home-feed__message" role="alert">
+                <p>Não foi possível carregar as novidades.</p>
+                <button class="home-button home-button--secondary" type="button" (click)="loadRecent()">Tentar novamente</button>
               </div>
-  
-              <div class="home-acquisition__actions">
-                <p class="home-acquisition__price">R$ 200.00</p>
-                <a class="home-connect-button" href="#">CONECTAR</a>
-              </div>
-            </article>
-  
-            <article class="home-acquisition">
-              <div class="home-acquisition__media" aria-hidden="true"></div>
-  
-              <div class="home-acquisition__info">
-                <div class="home-acquisition__meta">
-                  <span class="home-acquisition__badge">POPULAR</span>
-                  <p class="home-acquisition__publisher">Nintendo</p>
-                </div>
-  
-                <h3 class="home-acquisition__title">Zelda Ocarina of time</h3>
-              </div>
-  
-              <div class="home-acquisition__actions">
-                <p class="home-acquisition__price">R$ 300.90</p>
-                <a class="home-connect-button" href="#">CONECTAR</a>
-              </div>
-            </article>
-  
-            <article class="home-acquisition">
-              <div class="home-acquisition__media" aria-hidden="true"></div>
-  
-              <div class="home-acquisition__info">
-                <div class="home-acquisition__meta">
-                  <span class="home-acquisition__badge">POPULAR</span>
-                  <p class="home-acquisition__publisher">
-                    EA (Electronic Arts)
-                  </p>
-                </div>
-  
-                <h3 class="home-acquisition__title">EA Sports FC / FIFA</h3>
-              </div>
-  
-              <div class="home-acquisition__actions">
-                <p class="home-acquisition__price">R$ 329.90</p>
-                <a class="home-connect-button" href="#">CONECTAR</a>
-              </div>
-            </article>
-  
+            } @else {
+              @for (product of recentProducts(); track product.id) {
+                <article class="home-acquisition">
+                  <a class="home-acquisition__media" [routerLink]="['/jogos', product.id]" [attr.aria-label]="'Ver detalhes de ' + product.name">
+                    @if (product.coverUrl) {
+                      <img [src]="product.coverUrl" alt="" loading="lazy">
+                    } @else {
+                      <span class="home-product__no-image">Sem capa</span>
+                    }
+                  </a>
+                  <div class="home-acquisition__info">
+                    <div class="home-acquisition__meta">
+                      <span class="home-acquisition__badge">NO CATÁLOGO</span>
+                      <p class="home-acquisition__publisher">{{ product.category || 'Sem categoria' }}</p>
+                    </div>
+                    <h3 class="home-acquisition__title"><a [routerLink]="['/jogos', product.id]">{{ product.name }}</a></h3>
+                  </div>
+                  <div class="home-acquisition__actions">
+                    <p class="home-acquisition__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+                    <button class="home-connect-button" type="button" (click)="addToCart(product.id)" [disabled]="addingProductId() !== null" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'">{{ addingProductId() === product.id ? 'ADICIONANDO…' : 'ADICIONAR' }}</button>
+                  </div>
+                </article>
+              } @empty {
+                <p class="home-feed__message">Nenhum jogo disponível no momento.</p>
+              }
+            }
           </div>
+          <a class="home-feed__catalog" routerLink="/categorias" [queryParams]="{ ordem: 'recentes' }">Ver novidades no catálogo →</a>
         </div>
-  
-        <!-- Mais vendidos -->
         <div class="home-feed">
           <div class="home-section__heading">
-            <p class="home-system">
-              [SYS_LEADER] QUADRO DE RETENÇÃO
-            </p>
-  
-            <h2 class="home-section__title home-section__title--feed">
-              MAIS VENDIDOS DA SEMANA
-            </h2>
+            <p class="home-system">VENDAS CONFIRMADAS NOS ÚLTIMOS 30 DIAS</p>
+            <h2 class="home-section__title home-section__title--feed">MAIS VENDIDOS</h2>
           </div>
-  
-          <ol class="home-ranking">
-  
-            <li class="home-ranking__item">
-              <span class="home-ranking__position" aria-hidden="true">01</span>
-  
-              <div class="home-ranking__info">
-                <p class="home-ranking__category">AÇÃO</p>
-                <h3 class="home-ranking__title">GTA 6</h3>
+          <div [attr.aria-busy]="loadingPopular()" aria-live="polite">
+            @if (loadingPopular()) {
+              <p class="home-feed__message" role="status">Carregando ranking…</p>
+            } @else if (popularError()) {
+              <div class="home-feed__message" role="alert">
+                <p>Não foi possível carregar o ranking.</p>
+                <button class="home-button home-button--secondary" type="button" (click)="loadPopular()">Tentar novamente</button>
               </div>
-  
-              <div class="home-ranking__stats">
-                <p class="home-ranking__sales">+24k CHAVES</p>
-                <p class="home-system home-system--ranking">
-                  [SECURE] ONLINE
-                </p>
-              </div>
-            </li>
-  
-            <li class="home-ranking__item">
-              <span class="home-ranking__position" aria-hidden="true">02</span>
-  
-              <div class="home-ranking__info">
-                <p class="home-ranking__category">AVENTURA</p>
-                <h3 class="home-ranking__title">ZELDA</h3>
-              </div>
-  
-              <div class="home-ranking__stats">
-                <p class="home-ranking__sales">+18k CHAVES</p>
-                <p class="home-system home-system--ranking">
-                  [SECURE] ONLINE
-                </p>
-              </div>
-            </li>
-  
-            <li class="home-ranking__item">
-              <span class="home-ranking__position" aria-hidden="true">03</span>
-  
-              <div class="home-ranking__info">
-                <p class="home-ranking__category">AÇÃO</p>
-                <h3 class="home-ranking__title">CYBERPUNK</h3>
-              </div>
-  
-              <div class="home-ranking__stats">
-                <p class="home-ranking__sales">+14k CHAVES</p>
-                <p class="home-system home-system--ranking">
-                  [SECURE] ONLINE
-                </p>
-              </div>
-            </li>
-  
-          </ol>
+            } @else {
+              <ol class="home-ranking">
+                @for (product of bestSellers(); track product.id; let position = $index) {
+                  <li class="home-ranking__item">
+                    <span class="home-ranking__position" aria-hidden="true">0{{ position + 1 }}</span>
+                    <div class="home-ranking__info">
+                      <p class="home-ranking__category">{{ product.category || 'Sem categoria' }}</p>
+                      <h3 class="home-ranking__title"><a [routerLink]="['/jogos', product.id]">{{ product.name }}</a></h3>
+                    </div>
+                    <div class="home-ranking__stats">
+                      <p class="home-ranking__sales">{{ product.recentSales }} {{ product.recentSales === 1 ? 'venda' : 'vendas' }}</p>
+                      <p class="home-acquisition__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="home-feed__message">Ainda não há vendas confirmadas nos últimos 30 dias.</li>
+                }
+              </ol>
+            }
+          </div>
+          <a class="home-feed__catalog" routerLink="/categorias" [queryParams]="{ ordem: 'mais-vendidos' }">Ver mais vendidos no catálogo →</a>
         </div>
-  
+        @if (cartFeedback()) { <p class="home-feed__feedback" role="status">{{ cartFeedback() }}</p> }
       </div>
     </section>
-  
-    <!-- =========================
-         NEWSLETTER
-         ========================= -->
-    <section class="home-newsletter" aria-labelledby="home-newsletter-title">
-      <div class="home-newsletter__layout">
-  
-        <div class="home-newsletter__content">
-          <p class="home-system">
-            [SYS_LINK] TERMINAL DE SINDICAÇÃO
-          </p>
-  
-          <h2 id="home-newsletter-title" class="home-section__title">
-            RECEBA TELEMETRIA DO SISTEMA
-          </h2>
-  
-          <p class="home-newsletter__description">
-            Conecte seu console terminal ao nosso feed seguro de notícias.
-            Sem spam, apenas chaves beta exclusivas, quedas de pacotes de
-            tecnologia e alertas de invasões de preços.
-          </p>
-        </div>
-  
-        <!-- Defina action com o destino real da inscrição -->
-        <form class="home-newsletter__form" method="post">
-          <label class="home-visually-hidden" for="home-newsletter-email">
-            Seu e-mail
-          </label>
-  
-          <div class="home-newsletter__control">
-            <svg class="home-icon" aria-hidden="true">
-              <use href="#home-icon-mail"></use>
-            </svg>
-  
-            <input
-              id="home-newsletter-email"
-              class="home-newsletter__input"
-              type="email"
-              name="email"
-              placeholder="v.cybernetic@gamesx.games"
-              autocomplete="email"
-              autocapitalize="none"
-              spellcheck="false"
-              aria-describedby="home-newsletter-note"
-              required
-            >
-  
-            <button class="home-newsletter__submit" type="submit">
-              ENVIAR
-            </button>
-          </div>
-  
-          <p id="home-newsletter-note" class="home-newsletter__note">
-            [SYS_ENCRYPTED] CONEXÃO SECUNDÁRIA ESTABELECIDA
-          </p>
-        </form>
-  
-      </div>
-    </section>
-  
   </main>
-  

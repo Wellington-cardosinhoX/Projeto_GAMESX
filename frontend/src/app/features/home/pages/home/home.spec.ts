@@ -19,6 +19,10 @@ describe('Home', () => {
     fixture = TestBed.createComponent(Home);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
+    http.expectOne(request => request.url === 'http://localhost:8000/api/products' && request.params.get('sort') === 'recentes').flush({
+      data: [{ id: 20, name: 'Novidade real', price: 79.9, category: 'Aventura', coverUrl: '/novidade.jpg' }],
+      meta: { current_page: 1, last_page: 1, total: 1 },
+    });
     http.expectOne('http://localhost:8000/api/categories').flush([
       {
         id: 1,
@@ -36,6 +40,47 @@ describe('Home', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('renders recent catalog games with details and a working cart action', () => {
+    fixture.detectChanges();
+    const acquisition: HTMLElement = fixture.nativeElement.querySelector('.home-acquisition');
+    expect(acquisition.textContent).toContain('Novidade real');
+    expect(acquisition.textContent).toContain('79,90');
+    expect(acquisition.querySelector('a')?.getAttribute('href')).toBe('/jogos/20');
+    acquisition.querySelector<HTMLButtonElement>('button')!.click();
+    const request = http.expectOne('http://localhost:8000/api/cart/items');
+    expect(request.request.body).toEqual({ product_id: 20 });
+    request.flush({ data: { itemsCount: 1, items: [] } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.home-feed__feedback').textContent).toContain('Jogo adicionado');
+    expect(fixture.nativeElement.querySelector('.home-newsletter')).toBeNull();
+  });
+
+  it('shows real sales and excludes games without confirmed sales from the ranking', () => {
+    component.popularProducts.update(products => products.map((product, index) => ({ ...product, recentSales: index === 0 ? 1 : 0 })));
+    fixture.detectChanges();
+    const ranking: HTMLElement = fixture.nativeElement.querySelector('.home-ranking');
+    expect(ranking.querySelectorAll('.home-ranking__item').length).toBe(1);
+    expect(ranking.textContent).toContain('1 venda');
+    expect(ranking.querySelector('a')?.getAttribute('href')).toBe('/jogos/1');
+    component.popularProducts.set([]);
+    fixture.detectChanges();
+    expect(ranking.textContent).toContain('Ainda não há vendas confirmadas');
+  });
+
+  it('retries failed acquisitions independently and handles an empty catalog', () => {
+    component.loadRecent();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.home-acquisitions').textContent).toContain('Carregando');
+    http.expectOne(request => request.url.endsWith('/products')).flush({}, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    const retry: HTMLButtonElement = fixture.nativeElement.querySelector('.home-acquisitions [role="alert"] button');
+    retry.click();
+    http.expectOne(request => request.url.endsWith('/products')).flush({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.home-acquisitions').textContent).toContain('Nenhum jogo disponível');
+    expect(component.bestSellers().length).toBe(3);
   });
 
   afterEach(() => { fixture.destroy(); vi.useRealTimers(); http.verify(); });

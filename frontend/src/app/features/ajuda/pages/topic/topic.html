@@ -1,0 +1,48 @@
+<main class="topic-page" aria-labelledby="topic-title">
+  <div class="topic-container">
+    <nav class="topic-breadcrumb" aria-label="Caminho da página">
+      <a routerLink="/ajuda">Central de ajuda</a><span aria-hidden="true">/</span><span aria-current="page">{{ topic().title }}</span>
+    </nav>
+    <header class="topic-header">
+      <p class="topic-eyebrow">CENTRAL DE AJUDA / GAMESX</p>
+      <h1 id="topic-title">{{ topic().title }}</h1>
+      <p>{{ topic().description }}</p>
+      <a class="topic-button" [routerLink]="topic().action.path">{{ topic().action.label }} <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="topic-layout">
+      <aside>
+        <nav class="topic-nav" aria-label="Tópicos de ajuda">
+          <h2>Como podemos ajudar?</h2>
+          @for (item of topics; track item.slug) {
+            <a [routerLink]="['/ajuda', item.slug]" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ item.title }}<span aria-hidden="true">→</span></a>
+          }
+        </nav>
+      </aside>
+      <div class="topic-content">
+        @for (section of topic().sections; track section.id; let index = $index) {
+          <section class="topic-card" [attr.aria-labelledby]="'section-' + section.id">
+            <p class="topic-eyebrow">GUIA / 0{{ index + 1 }}</p>
+            <h2 [id]="'section-' + section.id">{{ section.title }}</h2>
+            @for (paragraph of section.paragraphs; track $index) { <p>{{ paragraph }}</p> }
+            @if (section.steps) {
+              <ol>@for (step of section.steps; track $index) { <li>{{ step }}</li> }</ol>
+            }
+            @if (topic().slug === 'conta-e-cadastro' && section.id === 'cadastro') {
+              <div class="topic-account-links"><a routerLink="/cadastro">Criar conta →</a><a routerLink="/login">Já tenho conta →</a></div>
+            }
+          </section>
+        }
+        <section class="topic-questions" aria-labelledby="questions-title">
+          <h2 id="questions-title">Dúvidas frequentes</h2>
+          @for (item of topic().questions; track item.question) {
+            <details>
+              <summary>{{ item.question }}</summary>
+              <p>{{ item.answer }}</p>
+            </details>
+          }
+        </section>
+        <a class="topic-back" routerLink="/ajuda">← Voltar para a central de ajuda</a>
+      </div>
+    </div>
+  </div>
+</main>

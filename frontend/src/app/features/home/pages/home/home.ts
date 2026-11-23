@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CatalogCategory, CatalogService, PopularProduct } from '../../../../shared/services/catalog';
 import { CartService } from '../../../../shared/services/cart';
+import { Product } from '../../../../shared/models/product.model';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -23,6 +24,11 @@ export class Home {
   categories = signal<CatalogCategory[]>([]);
   loadingCategories = signal(false);
   categoriesError = signal(false);
+
+  recentProducts = signal<Product[]>([]);
+  loadingRecent = signal(false);
+  recentError = signal(false);
+  bestSellers = computed(() => this.popularProducts().filter(product => product.recentSales > 0).slice(0, 3));
 
   popularProducts = signal<PopularProduct[]>([]);
   loadingPopular = signal(false);
@@ -60,6 +66,7 @@ export class Home {
     });
     this.loadCategories();
     this.loadPopular();
+    this.loadRecent();
   }
 
   @HostListener('document:visibilitychange')
@@ -84,6 +91,15 @@ export class Home {
     this.catalog.popular().pipe(finalize(() => this.loadingPopular.set(false))).subscribe({
       next: result => { this.popularProducts.set(result.data); this.popularPage.set(0); this.heroIndex.set(0); },
       error: () => this.popularError.set(true),
+    });
+  }
+
+  loadRecent() {
+    this.loadingRecent.set(true);
+    this.recentError.set(false);
+    this.catalog.products({ sort: 'recentes' }).pipe(finalize(() => this.loadingRecent.set(false))).subscribe({
+      next: result => this.recentProducts.set(result.data.slice(0, 3)),
+      error: () => this.recentError.set(true),
     });
   }
 

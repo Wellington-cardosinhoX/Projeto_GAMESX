@@ -4,7 +4,7 @@
     <div class="footer__top">
 
       <div class="footer__brand">
-        <a class="footer__logo" href="#" aria-label="GAMESX — página inicial">
+        <a class="footer__logo" routerLink="/" aria-label="GAMESX — página inicial">
           GAMESX
         </a>
 
@@ -23,20 +23,20 @@
       <nav class="footer__nav" aria-labelledby="footer-system-title">
         <h2 id="footer-system-title" class="footer__title">SISTEMA</h2>
         <ul class="footer__links">
-          <li><a href="#">Navegar Loja</a></li>
-          <li><a href="#">Ofertas Ativas</a></li>
-          <li><a href="#">Novos Lançamentos</a></li>
-          <li><a href="#">Estatísticas</a></li>
+          <li><a routerLink="/categorias">Navegar loja</a></li>
+          <li><a routerLink="/categorias" [queryParams]="{ ordem: 'menor-preco' }">Menores preços</a></li>
+          <li><a routerLink="/categorias" [queryParams]="{ ordem: 'recentes' }">Adicionados recentemente</a></li>
+          <li><a routerLink="/sobre">Sobre a GAMESX</a></li>
         </ul>
       </nav>
 
       <nav class="footer__nav" aria-labelledby="footer-policy-title">
-        <h2 id="footer-policy-title" class="footer__title">POLÍTICA</h2>
+        <h2 id="footer-policy-title" class="footer__title">AJUDA</h2>
         <ul class="footer__links">
-          <li><a href="#">Termos de Uso</a></li>
-          <li><a href="#">Privacidade</a></li>
-          <li><a href="#">Protocolo SAC</a></li>
-          <li><a href="#">Segurança</a></li>
+          <li><a routerLink="/ajuda/pedidos-e-pagamento">Pedidos e pagamento</a></li>
+          <li><a routerLink="/ajuda/reembolso-e-cancelamentos">Reembolso e cancelamentos</a></li>
+          <li><a routerLink="/ajuda/conta-e-cadastro">Conta e segurança</a></li>
+          <li><a routerLink="/ajuda/regiao-e-idioma">Região e idioma dos jogos</a></li>
         </ul>
       </nav>
 
@@ -47,21 +47,15 @@
         © 2026 GAMESX LTD. TODOS OS DIREITOS DE TERMINAL RESERVADOS.
       </p>
 
-      <ul class="footer__socials" aria-label="Redes sociais">
+      <ul class="footer__shortcuts" aria-label="Atalhos da conta e suporte">
         <li>
-          <a class="footer__social-link" href="#" aria-label="Instagram da GAMESX">
-            <i class="bi bi-instagram footer__social-icon" aria-hidden="true"></i>
-          </a>
+          <a routerLink="/pedidos">Meus pedidos</a>
         </li>
         <li>
-          <a class="footer__social-link" href="#" aria-label="YouTube da GAMESX">
-            <i class="bi bi-youtube footer__social-icon" aria-hidden="true"></i>
-          </a>
+          <a routerLink="/perfil">Minha conta</a>
         </li>
         <li>
-          <a class="footer__social-link" href="#" aria-label="X (Twitter) da GAMESX">
-            <i class="bi bi-twitter-x footer__social-icon" aria-hidden="true"></i>
-          </a>
+          <a routerLink="/ajuda">Central de ajuda</a>
         </li>
       </ul>
     </div>
