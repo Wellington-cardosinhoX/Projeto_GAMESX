@@ -1,0 +1,495 @@
+/* =========================
+   BASE
+   ========================= */
+
+
+
+   .register-page,
+   .register-page *,
+   .register-page *::before,
+   .register-page *::after {
+     box-sizing: border-box;
+   }
+   
+   .register-page h1,
+   .register-page h2,
+   .register-page p {
+     margin: 0;
+   }
+   
+   .register-page {
+     display: grid;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   
+     width: 100%;
+     min-height: 100vh;
+   }
+   
+   /* =========================
+      PAINEL ESQUERDO
+      ========================= */
+   
+   .register-hero {
+     display: flex;
+     flex-direction: column;
+     justify-content: space-between;
+     gap: 64px;
+   
+     min-width: 0;
+     padding: 64px;
+   
+     border-right: 1px solid var(--register-border);
+     background: linear-gradient(135deg, #0a0f24, #020617);
+   }
+   
+   .register-hero__header {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     gap: 24px;
+   }
+   
+   .register-hero__logo {
+     color: var(--register-accent);
+     font-family: var(--register-font-heading);
+     font-size: 18px;
+     font-weight: 800;
+     line-height: 23px;
+     letter-spacing: 3px;
+   }
+   
+   .register-hero__status {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+   
+     color: var(--register-accent);
+     font-family: var(--register-font-mono);
+     font-size: 10px;
+     font-weight: 400;
+     line-height: 13px;
+     letter-spacing: 1px;
+     white-space: nowrap;
+   }
+   
+   .register-hero__status-dot {
+     flex: 0 0 6px;
+     width: 6px;
+     height: 6px;
+   
+     border-radius: 50%;
+     background: var(--register-accent);
+     filter: blur(2px);
+   }
+   
+   /* Conteúdo inferior */
+   
+   .register-hero__content {
+     display: flex;
+     flex-direction: column;
+     gap: 24px;
+   
+     width: 100%;
+   }
+   
+   .register-hero__headings {
+     display: flex;
+     flex-direction: column;
+     gap: 8px;
+   }
+   
+   .register-hero__eyebrow {
+     color: var(--register-accent);
+     font-family: var(--register-font-mono);
+     font-size: 64px;
+     font-weight: 600;
+     line-height: 83px;
+     letter-spacing: 3px;
+   }
+   
+   .register-hero__title {
+     color: var(--register-text);
+     font-family: var(--register-font-heading);
+     font-size: 48px;
+     font-weight: 800;
+     line-height: 60px;
+     letter-spacing: -1px;
+   }
+   
+   .register-hero__description {
+     max-width: 592px;
+   
+     color: var(--register-text-muted);
+     font-size: 15px;
+     font-weight: 400;
+     line-height: 1.5;
+   }
+   
+   /* Linha decorativa */
+   
+   .register-hero__divider {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+   
+     width: 100%;
+     height: 4px;
+   }
+   
+   .register-hero__divider-line {
+     flex: 0 0 80px;
+     height: 2px;
+     background: var(--register-accent);
+   }
+   
+   .register-hero__divider-dot {
+     flex: 0 0 4px;
+     height: 4px;
+     background: var(--register-accent);
+   }
+   
+   .register-hero__divider-trail {
+     flex: 1;
+     height: 1px;
+   
+     background: repeating-linear-gradient(
+       to right,
+       var(--register-border) 0 2px,
+       transparent 2px 6px
+     );
+   }
+   
+   /* =========================
+      PAINEL DIREITO
+      ========================= */
+   
+   .register-panel {
+     position: relative;
+     isolation: isolate;
+     overflow: hidden;
+   
+     display: flex;
+     justify-content: center;
+     align-items: center;
+   
+     min-width: 0;
+     padding: 64px;
+   
+     background: var(--register-panel-background);
+   }
+   
+   .register-panel__glow {
+     position: absolute;
+     z-index: -1;
+     top: 50%;
+     left: 50%;
+   
+     width: 400px;
+     height: 400px;
+   
+     border-radius: 50%;
+     background: var(--register-purple);
+     opacity: 0.15;
+     filter: blur(120px);
+   
+     transform: translate(-50%, -50%);
+     pointer-events: none;
+   }
+   
+   /* =========================
+      CARD
+      ========================= */
+   
+   .register-card {
+     position: relative;
+   
+     display: flex;
+     flex-direction: column;
+     gap: 28px;
+   
+     width: 460px;
+     max-width: 100%;
+     padding: 39px;
+   
+     border: 1px solid var(--register-border);
+     border-radius: 12px;
+     background: rgb(9 13 34 / 70%);
+   
+     backdrop-filter: blur(24px);
+     -webkit-backdrop-filter: blur(24px);
+   
+     box-shadow: 0 12px 40px rgb(0 240 255 / 5%);
+   }
+   
+   /*
+     Padding de 39px + borda de 1px:
+     mantém o conteúdo a 40px da borda externa,
+     como na referência.
+   */
+   
+   .register-card__header {
+     display: flex;
+     flex-direction: column;
+     gap: 6px;
+   }
+   
+   .register-card__title {
+     font-family: var(--register-font-heading);
+     font-size: 24px;
+     font-weight: 700;
+     line-height: 30px;
+   }
+   
+   .register-card__subtitle {
+     color: var(--register-text-muted);
+     font-size: 14px;
+     font-weight: 400;
+     line-height: 18px;
+   }
+   
+   /* Cantos tecnológicos */
+   
+   .register-card__corner {
+     position: absolute;
+   
+     width: 12px;
+     height: 12px;
+   
+     border-color: var(--register-accent);
+     border-style: solid;
+     border-width: 0;
+   
+     pointer-events: none;
+   }
+   
+   .register-card__corner--top-left {
+     top: -1px;
+     left: -1px;
+     border-top-width: 2px;
+     border-left-width: 2px;
+   }
+   
+   .register-card__corner--top-right {
+     top: -1px;
+     right: -1px;
+     border-top-width: 2px;
+     border-right-width: 2px;
+   }
+   
+   .register-card__corner--bottom-left {
+     bottom: -1px;
+     left: -1px;
+     border-bottom-width: 2px;
+     border-left-width: 2px;
+   }
+   
+   .register-card__corner--bottom-right {
+     bottom: -1px;
+     right: -1px;
+     border-bottom-width: 2px;
+     border-right-width: 2px;
+   }
+   
+   /* =========================
+      FORMULÁRIO
+      ========================= */
+   
+   .register-form {
+     display: flex;
+     flex-direction: column;
+     gap: 28px;
+   }
+   
+   .register-form__fields {
+     display: flex;
+     flex-direction: column;
+     gap: 20px;
+   }
+   
+   .register-field {
+     display: flex;
+     flex-direction: column;
+     gap: 8px;
+   }
+   
+   .register-field__heading {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     gap: 12px;
+   
+     min-height: 14px;
+   }
+   
+   .register-field__label {
+     color: var(--register-text-muted);
+     font-family: var(--register-font-mono);
+     font-size: 11px;
+     font-weight: 600;
+     line-height: 14px;
+     letter-spacing: 1px;
+     text-transform: uppercase;
+   }
+   
+   .register-field--email .register-field__label {
+     color: var(--register-accent);
+   }
+   
+   .register-field__status {
+     color: var(--register-accent);
+     font-family: var(--register-font-mono);
+     font-size: 10px;
+     font-weight: 400;
+     line-height: 13px;
+   }
+   
+   /* Campos */
+   
+   .register-field__control {
+     display: flex;
+     align-items: center;
+     gap: 12px;
+   
+     height: 48px;
+     padding: 0 15px;
+   
+     border: 1px solid var(--register-border);
+     border-radius: 4px;
+     background: rgb(15 23 42 / 50%);
+   
+     transition:
+       border-color 160ms ease,
+       box-shadow 160ms ease;
+   }
+   
+   .register-field--email .register-field__control {
+     border-color: rgb(0 240 255 / 53%);
+     box-shadow: 0 0 8px rgb(0 240 255 / 10%);
+   }
+   
+   .register-field__icon {
+     flex: 0 0 16px;
+     width: 16px;
+     height: 16px;
+   
+     color: var(--register-icon-muted);
+   }
+   
+   .register-field--email .register-field__icon {
+     color: var(--register-accent);
+   }
+   
+   .register-field__input {
+     flex: 1;
+     min-width: 0;
+     width: 100%;
+     height: 100%;
+     padding: 0;
+   
+     border: 0;
+     border-radius: 0;
+     outline: none;
+     background: transparent;
+     color: var(--register-text);
+   
+     font-family: var(--register-font-body);
+     font-size: 14px;
+     font-weight: 400;
+     line-height: 18px;
+   
+     caret-color: var(--register-accent);
+   }
+   
+   .register-field__input::placeholder {
+     color: var(--register-text);
+     opacity: 1;
+   }
+   
+   /* Foco sugerido para navegação e preenchimento */
+   
+   .register-field__control:focus-within {
+     border-color: var(--register-accent);
+     box-shadow: 0 0 0 2px rgb(0 240 255 / 12%);
+   }
+   
+   .register-field__control:has(.register-field__input:focus-visible) {
+     outline: 2px solid var(--register-accent);
+     outline-offset: 3px;
+   }
+   
+   /* Autofill em navegadores Chromium */
+   
+   .register-field__input:-webkit-autofill,
+   .register-field__input:-webkit-autofill:hover,
+   .register-field__input:-webkit-autofill:focus {
+     -webkit-text-fill-color: var(--register-text);
+     -webkit-box-shadow: 0 0 0 1000px #0b1226 inset;
+     caret-color: var(--register-accent);
+   }
+   
+   /* Botão */
+   
+   .register-form__submit {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+   
+     width: 100%;
+     height: 50px;
+     padding: 0 16px;
+   
+     border: 0;
+     border-radius: 4px;
+     background: linear-gradient(
+       90deg,
+       var(--register-accent),
+       var(--register-blue)
+     );
+     color: var(--register-background);
+   
+     font-family: var(--register-font-heading);
+     font-size: 15px;
+     font-weight: 700;
+     line-height: 19px;
+     letter-spacing: 1.5px;
+   
+     box-shadow: 0 4px 16px rgb(0 240 255 / 30%);
+     cursor: pointer;
+   
+     transition:
+       filter 160ms ease,
+       box-shadow 160ms ease;
+   }
+   
+   .register-form__submit:hover {
+     filter: brightness(1.08);
+     box-shadow: 0 4px 22px rgb(0 240 255 / 40%);
+   }
+   
+   .register-form__submit:focus-visible {
+     outline: 2px solid var(--register-text);
+     outline-offset: 4px;
+   }
+   
+   .register-field__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .register-form__erro {
+    color: #ff4d4f;
+    font-size: 13px;
+  }
+
+  .register-form__submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+   
+   

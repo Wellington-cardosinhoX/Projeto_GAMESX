@@ -1,0 +1,190 @@
+.sidebar {
+  width: 240px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 24px 48px;
+  background: #0c1a3b;
+  color: #ffffff;
+  font-family: "Outfit", system-ui, sans-serif;
+}
+
+.sidebar a { color: inherit; text-decoration: none; }
+.sidebar ul { margin: 0; padding: 0; list-style: none; }
+.sidebar svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sidebar__logo {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  margin-bottom: 56px;
+}
+
+.sidebar__logo img {
+  display: block;
+  width: min(100%, 156px);
+  max-height: 42px;
+  object-fit: contain;
+}
+
+.sidebar__nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 76%);
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+.nav-link__icon {
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: #8fb2ff;
+  transition: background-color 0.2s, color 0.2s;
+}
+.nav-link svg { width: 20px; height: 20px; }
+.nav-link.is-active {
+  background: linear-gradient(135deg, #4f8cff, #3973e6);
+  color: #fff;
+  box-shadow: 0 7px 16px rgb(34 89 190 / 30%);
+}
+.nav-link.is-active .nav-link__icon {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}
+.nav-link:not(.is-active):hover { color: #fff; transform: translateX(2px); }
+
+
+.sidebar__bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.sidebar__logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a4aec2;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.sidebar__logout svg 
+{ 
+  flex-shrink: 0;
+}
+
+.sidebar__logout:hover {
+  background: rgb(210, 75, 75);
+  color: #fff;
+}
+
+.sidebar__logout:hover svg {
+  color: red;
+}
+
+.sidebar__logout:focus-visible {
+  outline: 2px solid #8fb2ff;
+  outline-offset: 3px;
+}
+
+.sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.sidebar__profile-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  margin-left: -6px;
+  border-radius: 6px;
+}
+
+.sidebar__profile-link:hover,
+.sidebar__profile-link.is-active {
+  background: rgb(255 255 255 / 7%);
+}
+
+.sidebar__profile-link:focus-visible {
+  outline: 2px solid #8fb2ff;
+  outline-offset: 3px;
+}
+
+.sidebar__avatar {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #43516d;
+  border-radius: 8px;
+  background: #293752;
+  color: #e0e7f3;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sidebar__user-info {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sidebar__user-name {
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__user-role {
+  overflow: hidden;
+  color: #a4aec2;
+  font-size: 11px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

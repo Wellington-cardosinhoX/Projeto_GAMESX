@@ -1,0 +1,255 @@
+<main class="games-home">
+    <div class="home-glow home-glow--purple-top" aria-hidden="true"></div>
+    <div class="home-glow home-glow--cyan" aria-hidden="true"></div>
+    <div class="home-glow home-glow--purple-bottom" aria-hidden="true"></div>
+  
+    <svg class="home-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="home-icon-arrow-left" viewBox="0 0 24 24">
+          <path d="m12 19-7-7 7-7M5 12h14"></path>
+        </symbol>
+  
+        <symbol id="home-icon-arrow-right" viewBox="0 0 24 24">
+          <path d="m12 5 7 7-7 7M5 12h14"></path>
+        </symbol>
+  
+        <symbol id="home-icon-star" viewBox="0 0 24 24">
+          <path
+            d="m12 2 3.09 6.26L22 9.27l-5 4.87
+               1.18 6.88L12 17.77l-6.18 3.25L7 14.14
+               2 9.27l6.91-1.01L12 2Z"
+          ></path>
+        </symbol>
+  
+      </defs>
+    </svg>
+  
+    <section class="home-hero" aria-label="Jogos em destaque" aria-roledescription="carrossel" (mouseenter)="heroHovered.set(true)" (mouseleave)="heroHovered.set(false)" (focusin)="pauseHeroOnFocus($event)">
+      <div class="home-hero__backdrops" aria-hidden="true">
+        @for (product of heroProducts(); track product.id; let i = $index) {
+          <img class="home-hero__backdrop" [class.is-active]="heroIndex() === i" [src]="product.coverUrl" alt="" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'">
+        }
+      </div>
+      @if (heroProduct(); as product) {
+        <div class="home-container home-hero__layout" aria-live="off">
+          <div class="home-hero__content">
+            <div class="home-hero__heading">
+              <p class="home-system">EM DESTAQUE · {{ product.category || 'GAMESX' }}</p>
+              <h1 class="home-hero__title">{{ product.name }}</h1>
+            </div>
+            <p class="home-hero__description">{{ product.description || 'Descubra seu próximo jogo no catálogo GamesX.' }}</p>
+            <div class="home-hero__actions">
+              <a class="home-button home-button--primary" routerLink="/categorias">Explorar catálogo</a>
+            </div>
+          </div>
+          <aside class="home-preorder home-corners" [attr.aria-label]="'Preço de ' + product.name">
+            <p class="home-preorder__label">DISPONÍVEL NO CATÁLOGO</p>
+            <div class="home-preorder__summary"><p class="home-preorder__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p><p class="home-preorder__release">{{ product.category }}</p></div>
+          </aside>
+        </div>
+      } 
+    </section>
+  
+    <!-- =========================
+         JOGOS POPULARES
+         ========================= -->
+    <section
+      class="home-section home-trending"
+      aria-labelledby="home-trending-title"
+    >
+      <div class="home-container">
+  
+        <div class="home-section__heading-row">
+          <div class="home-section__heading">
+            <p class="home-system">
+              MAIS VENDIDOS NOS ÚLTIMOS 30 DIAS
+            </p>
+  
+            <h2 id="home-trending-title" class="home-section__title">
+              JOGOS POPULARES
+            </h2>
+          </div>
+  
+          <div class="home-slider-controls" aria-label="Navegação dos jogos">
+            <button
+              class="home-icon-button"
+              type="button"
+              aria-label="Jogos anteriores" (click)="previousPopular()" [disabled]="loadingPopular() || popularError() || popularPage() === 0"
+            >
+              <svg class="home-icon" aria-hidden="true">
+                <use href="#home-icon-arrow-left"></use>
+              </svg>
+            </button>
+  
+            <button
+              class="home-icon-button"
+              type="button"
+              aria-label="Próximos jogos" (click)="nextPopular()" [disabled]="loadingPopular() || popularError() || !hasNextPopular()"
+            >
+              <svg class="home-icon" aria-hidden="true">
+                <use href="#home-icon-arrow-right"></use>
+              </svg>
+            </button>
+          </div>
+        </div>
+  
+        <div class="home-products" [class.home-products--previous]="popularDirection() === 'previous'" [attr.aria-busy]="loadingPopular()" aria-live="polite">
+          @if (loadingPopular()) {
+            <p class="home-products__message" role="status">Carregando jogos…</p>
+          } @else if (popularError()) {
+            <div class="home-products__message" role="alert"><p>Não foi possível carregar os jogos.</p><button class="home-button home-button--secondary" type="button" (click)="loadPopular()">Tentar novamente</button></div>
+          } @else {
+            @for (product of visiblePopular(); track product.id) {
+              <article class="home-product">
+                <div class="home-product__media">
+                  @if (product.coverUrl) { <img [src]="product.coverUrl" [alt]="product.name" loading="lazy"> } @else { <span class="home-product__no-image">Imagem indisponível</span> }
+                  <span class="home-product__badge">{{ product.recentSales > 0 ? 'POPULAR' : 'NO CATÁLOGO' }}</span>
+                </div>
+                <div class="home-product__info">
+                  <div class="home-product__heading"><p class="home-product__publisher">{{ product.category }}</p><h3 class="home-product__title">{{ product.name }}</h3></div>
+                  <div class="home-product__details"><p class="home-product__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p></div>
+                  <button class="home-product__buy" type="button" [disabled]="addingProductId() !== null" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'" (click)="addToCart(product.id)">{{ addingProductId() === product.id ? 'ADICIONANDO…' : 'ADICIONAR AO CARRINHO' }}</button>
+                </div>
+              </article>
+            } @empty {
+              <p class="home-products__message">Nenhum jogo disponível no momento.</p>
+            }
+            @if (cartFeedback()) { <p class="home-products__message" role="status">{{ cartFeedback() }}</p> }
+          }
+        </div>
+      </div>
+    </section>
+  
+    <!-- =========================
+         CATEGORIAS
+         ========================= -->
+    <section
+      class="home-section home-categories"
+      aria-labelledby="home-categories-title"
+    >
+      <div class="home-container">
+  
+        <div class="home-section__heading">
+          <p class="home-system">
+            [NET_MAP] ROTEAMENTO POR SEÇÃO
+          </p>
+  
+          <h2 id="home-categories-title" class="home-section__title">
+            FILTRAR POR CATEGORIAS
+          </h2>
+        </div>
+  
+        <div class="home-categories__grid" [attr.aria-busy]="loadingCategories()">
+          @if (loadingCategories()) {
+            <p role="status">Carregando categorias…</p>
+          } @else if (categoriesError()) {
+            <div role="alert"><p>Não foi possível carregar as categorias.</p><button class="home-button home-button--secondary" type="button" (click)="loadCategories()">Tentar novamente</button></div>
+          } @else {
+            @for (category of categories(); track category.id) {
+              <a class="home-category home-corners" routerLink="/categorias" [queryParams]="{ categoria: category.slug }">
+                @if (category.imageUrl) {
+                  <img
+                    class="home-category__image"
+                    [src]="category.imageUrl"
+                    [alt]="'Imagem da categoria ' + category.name"
+                    loading="lazy"
+                  >
+                }
+                <div class="home-category__heading">
+                  <h3 class="home-category__title">{{ category.name }}</h3>
+                  <p class="home-category__count">{{ category.products_count }} {{ category.products_count === 1 ? 'TÍTULO DISPONÍVEL' : 'TÍTULOS DISPONÍVEIS' }}</p>
+                </div>
+                <span class="home-category__link">EXPLORAR CATEGORIA<svg class="home-icon" aria-hidden="true"><use href="#home-icon-arrow-right"></use></svg></span>
+              </a>
+            } @empty {
+              <p>Nenhuma categoria disponível no momento.</p>
+            }
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- AQUISIÇÕES E MAIS VENDIDOS -->
+    <section class="home-section home-feeds" aria-label="Novidades e ranking">
+      <div class="home-container home-feeds__grid">
+        <div class="home-feed">
+          <div class="home-section__heading">
+            <p class="home-system">RECÉM-ADICIONADOS AO CATÁLOGO</p>
+            <h2 class="home-section__title home-section__title--feed">ÚLTIMAS AQUISIÇÕES</h2>
+          </div>
+          <div class="home-acquisitions" [attr.aria-busy]="loadingRecent()" aria-live="polite">
+            @if (loadingRecent()) {
+              <p class="home-feed__message" role="status">Carregando novidades…</p>
+            } @else if (recentError()) {
+              <div class="home-feed__message" role="alert">
+                <p>Não foi possível carregar as novidades.</p>
+                <button class="home-button home-button--secondary" type="button" (click)="loadRecent()">Tentar novamente</button>
+              </div>
+            } @else {
+              @for (product of recentProducts(); track product.id) {
+                <article class="home-acquisition">
+                  <a class="home-acquisition__media" [routerLink]="['/jogos', product.id]" [attr.aria-label]="'Ver detalhes de ' + product.name">
+                    @if (product.coverUrl) {
+                      <img [src]="product.coverUrl" alt="" loading="lazy">
+                    } @else {
+                      <span class="home-product__no-image">Sem capa</span>
+                    }
+                  </a>
+                  <div class="home-acquisition__info">
+                    <div class="home-acquisition__meta">
+                      <span class="home-acquisition__badge">NO CATÁLOGO</span>
+                      <p class="home-acquisition__publisher">{{ product.category || 'Sem categoria' }}</p>
+                    </div>
+                    <h3 class="home-acquisition__title"><a [routerLink]="['/jogos', product.id]">{{ product.name }}</a></h3>
+                  </div>
+                  <div class="home-acquisition__actions">
+                    <p class="home-acquisition__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+                    <button class="home-connect-button" type="button" (click)="addToCart(product.id)" [disabled]="addingProductId() !== null" [attr.aria-label]="'Adicionar ' + product.name + ' ao carrinho'">{{ addingProductId() === product.id ? 'ADICIONANDO…' : 'ADICIONAR' }}</button>
+                  </div>
+                </article>
+              } @empty {
+                <p class="home-feed__message">Nenhum jogo disponível no momento.</p>
+              }
+            }
+          </div>
+          <a class="home-feed__catalog" routerLink="/categorias" [queryParams]="{ ordem: 'recentes' }">Ver novidades no catálogo →</a>
+        </div>
+        <div class="home-feed">
+          <div class="home-section__heading">
+            <p class="home-system">VENDAS CONFIRMADAS NOS ÚLTIMOS 30 DIAS</p>
+            <h2 class="home-section__title home-section__title--feed">MAIS VENDIDOS</h2>
+          </div>
+          <div [attr.aria-busy]="loadingPopular()" aria-live="polite">
+            @if (loadingPopular()) {
+              <p class="home-feed__message" role="status">Carregando ranking…</p>
+            } @else if (popularError()) {
+              <div class="home-feed__message" role="alert">
+                <p>Não foi possível carregar o ranking.</p>
+                <button class="home-button home-button--secondary" type="button" (click)="loadPopular()">Tentar novamente</button>
+              </div>
+            } @else {
+              <ol class="home-ranking">
+                @for (product of bestSellers(); track product.id; let position = $index) {
+                  <li class="home-ranking__item">
+                    <span class="home-ranking__position" aria-hidden="true">0{{ position + 1 }}</span>
+                    <div class="home-ranking__info">
+                      <p class="home-ranking__category">{{ product.category || 'Sem categoria' }}</p>
+                      <h3 class="home-ranking__title"><a [routerLink]="['/jogos', product.id]">{{ product.name }}</a></h3>
+                    </div>
+                    <div class="home-ranking__stats">
+                      <p class="home-ranking__sales">{{ product.recentSales }} {{ product.recentSales === 1 ? 'venda' : 'vendas' }}</p>
+                      <p class="home-acquisition__price">{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="home-feed__message">Ainda não há vendas confirmadas nos últimos 30 dias.</li>
+                }
+              </ol>
+            }
+          </div>
+          <a class="home-feed__catalog" routerLink="/categorias" [queryParams]="{ ordem: 'mais-vendidos' }">Ver mais vendidos no catálogo →</a>
+        </div>
+        @if (cartFeedback()) { <p class="home-feed__feedback" role="status">{{ cartFeedback() }}</p> }
+      </div>
+    </section>
+  </main>

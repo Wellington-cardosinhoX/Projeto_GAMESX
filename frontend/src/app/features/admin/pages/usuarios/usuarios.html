@@ -1,0 +1,70 @@
+<section class="users" aria-labelledby="users-title">
+  <header class="users__header">
+    <div><p class="eyebrow">Administração</p><h1 id="users-title">Usuários</h1><p class="muted">Gerencie contas, permissões e acompanhe o histórico de compras.</p></div>
+    <button class="primary" type="button" (click)="openEditor()"><span aria-hidden="true">+</span> Novo usuário</button>
+  </header>
+
+  @if (feedback()) { <p class="notice success" role="status">{{ feedback() }}</p> }
+  <form class="filters" (ngSubmit)="load()">
+    <label class="search">Buscar usuário<input name="search" [(ngModel)]="search" type="search" placeholder="Nome ou e-mail"></label>
+    <label>Status<select name="status" [(ngModel)]="status"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="bloqueado">Desativados</option></select></label>
+    <label>Perfil<select name="role" [(ngModel)]="role"><option value="">Todos os perfis</option><option value="customer">Cliente</option><option value="admin">Administrador</option></select></label>
+    <button type="submit" [disabled]="loading()">Filtrar</button>
+  </form>
+
+  @if (error()) {
+    <div class="notice error" role="alert">{{ error() }} <button type="button" (click)="load(page)">Tentar novamente</button></div>
+  } @else {
+    <div class="table-panel" [attr.aria-busy]="loading()">
+      <div class="table-heading"><h2>Contas cadastradas</h2><span class="muted">{{ total }} {{ total === 1 ? 'usuário' : 'usuários' }}</span></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Usuário</th><th scope="col">Perfil</th><th scope="col">Status</th><th scope="col" class="numeric">Pedidos</th><th scope="col" class="numeric">Valor em pedidos</th><th scope="col">Último pedido</th><th scope="col">Cadastro</th><th scope="col">Ações</th></tr></thead>
+          <tbody>
+            @if (loading()) {
+              <tr><td colspan="8" class="empty" role="status">Carregando usuários…</td></tr>
+            } @else {
+              @for (user of users(); track user.id) {
+                <tr>
+                  <td><div class="identity"><span class="avatar" aria-hidden="true">{{ initials(user.name) }}</span><div><strong>{{ user.name }} @if (user.id === currentUser()?.id) { <span class="self">você</span> }</strong><span class="muted email">{{ user.email }}</span></div></div></td>
+                  <td>{{ user.role === 'admin' ? 'Administrador' : 'Cliente' }}</td>
+                  <td><span class="status" [class.active]="user.status === 'ativo'">{{ user.status === 'ativo' ? 'Ativo' : 'Desativado' }}</span></td>
+                  <td class="numeric">{{ user.orders_count }}</td>
+                  <td class="numeric">{{ (user.orders_sum_total ?? 0) | currency:'BRL':'symbol':'1.2-2' }}</td>
+                  <td>{{ user.orders_max_created_at ? (user.orders_max_created_at | date:'dd/MM/yyyy') : 'Sem pedidos' }}</td>
+                  <td>{{ user.created_at | date:'dd/MM/yyyy' }}</td>
+                  <td><div class="actions"><button type="button" (click)="openEditor(user)" [attr.aria-label]="'Editar ' + user.name">Editar</button><button type="button" [class.danger]="user.status === 'ativo'" [disabled]="user.id === currentUser()?.id" [title]="user.id === currentUser()?.id ? 'Você não pode desativar sua própria conta' : ''" (click)="askStatus(user)" [attr.aria-label]="(user.status === 'ativo' ? 'Desativar ' : 'Ativar ') + user.name">{{ user.status === 'ativo' ? 'Desativar' : 'Ativar' }}</button></div></td>
+                </tr>
+              } @empty { <tr><td colspan="8" class="empty">Nenhum usuário encontrado. Ajuste os filtros ou cadastre uma conta.</td></tr> }
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer"><p class="muted">Os valores incluem todos os pedidos, independentemente do status.</p><div class="pagination"><button type="button" [disabled]="page <= 1 || loading()" (click)="load(page - 1)">Anterior</button><span>Página {{ page }} de {{ lastPage }}</span><button type="button" [disabled]="page >= lastPage || loading()" (click)="load(page + 1)">Próxima</button></div></footer>
+    </div>
+  }
+</section>
+
+<dialog #editor aria-labelledby="editor-title" (cancel)="saving() && $event.preventDefault()">
+  <form (ngSubmit)="save()">
+    <header class="dialog-header"><div><p class="eyebrow">Conta de usuário</p><h2 id="editor-title">{{ editing ? 'Editar usuário' : 'Novo usuário' }}</h2></div><button type="button" aria-label="Fechar" [disabled]="saving()" (click)="closeEditor()">✕</button></header>
+    <div class="form-fields">
+      @if (formError()) { <p class="notice error" role="alert">{{ formError() }}</p> }
+      <label>Nome<input name="name" [(ngModel)]="form.name" required maxlength="100" autocomplete="name" autofocus>@if (errors()['name']) { <small class="field-error">{{ errors()['name'][0] }}</small> }</label>
+      <label>E-mail<input name="email" [(ngModel)]="form.email" required type="email" maxlength="150" autocomplete="email">@if (errors()['email']) { <small class="field-error">{{ errors()['email'][0] }}</small> }</label>
+      <div class="form-row">
+        <label>Perfil<select name="role" [(ngModel)]="form.role" [disabled]="editing?.id === currentUser()?.id"><option value="customer">Cliente</option><option value="admin">Administrador</option></select></label>
+        <label>Status<select name="status" [(ngModel)]="form.status" [disabled]="editing?.id === currentUser()?.id"><option value="ativo">Ativo</option><option value="bloqueado">Desativado</option></select></label>
+      </div>
+      @if (editing?.id === currentUser()?.id) { <p class="muted">Seu perfil e status só podem ser alterados por outro administrador.</p> }
+      <label>{{ editing ? 'Nova senha (opcional)' : 'Senha' }}<input name="password" [(ngModel)]="form.password" type="password" [required]="!editing" minlength="8" autocomplete="new-password"><small class="muted">Mínimo de 8 caracteres. Alterar a senha encerra as sessões da conta.</small>@if (errors()['password']) { <small class="field-error">{{ errors()['password'][0] }}</small> }</label>
+      <label>Confirmar senha<input name="password_confirmation" [(ngModel)]="form.password_confirmation" type="password" [required]="!!form.password" minlength="8" autocomplete="new-password"></label>
+    </div>
+    <footer class="dialog-footer"><button type="button" [disabled]="saving()" (click)="closeEditor()">Cancelar</button><button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Salvar usuário' }}</button></footer>
+  </form>
+</dialog>
+
+<dialog #confirmation aria-labelledby="confirmation-title" (cancel)="saving() && $event.preventDefault()">
+  <div class="form-fields"><h2 id="confirmation-title">{{ selected?.status === 'ativo' ? 'Desativar' : 'Ativar' }} usuário?</h2><p>{{ selected?.name }} — {{ selected?.email }}</p><p class="muted">{{ selected?.status === 'ativo' ? 'O acesso será bloqueado e as sessões serão encerradas. O histórico de pedidos será preservado.' : 'A conta poderá acessar a plataforma novamente.' }}</p>@if (formError()) { <p class="notice error" role="alert">{{ formError() }}</p> }</div>
+  <footer class="dialog-footer"><button type="button" [disabled]="saving()" (click)="closeConfirmation()">Cancelar</button><button type="button" class="primary" [disabled]="saving()" (click)="changeStatus()">{{ saving() ? 'Salvando…' : 'Confirmar' }}</button></footer>
+</dialog>

@@ -1,0 +1,60 @@
+<aside class="sidebar">
+  <a class="sidebar__logo" routerLink="/dashboard" aria-label="GamesX - Painel administrativo">
+    <img src="assets/img/Logo.png" alt="GamesX" style="width: 200px;" >
+  </a>
+
+  <nav class="sidebar__nav" aria-label="Menu admin">
+    <ul>
+      <li>
+        <a routerLink="/admin/dashboard" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link" ariaCurrentWhenActive="page">
+          <span class="nav-link__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m8 15 4-5 3 3 5-6"/></svg>
+          </span>
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/produtos" routerLinkActive="is-active" class="nav-link" ariaCurrentWhenActive="page">
+          <span class="nav-link__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 8h12a3 3 0 0 1 3 3.2l-.6 5.2a2.4 2.4 0 0 1-4.2 1.2L14 15H10l-2.2 2.6a2.4 2.4 0 0 1-4.2-1.2L3 11.2A3 3 0 0 1 6 8Z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13.5h.01"/></svg>
+          </span>
+          Produtos
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/categorias" routerLinkActive="is-active" class="nav-link" ariaCurrentWhenActive="page">
+          <span class="nav-link__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          Categorias
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/usuarios" routerLinkActive="is-active" class="nav-link" ariaCurrentWhenActive="page">
+          <span class="nav-link__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5.65"/></svg>
+          </span>
+          Usuários
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar__bottom">
+    <div class="sidebar__user">
+      <a class="sidebar__profile-link" routerLink="/admin/perfil" routerLinkActive="is-active" ariaCurrentWhenActive="page" aria-label="Gerenciar meu perfil" title="Meu perfil">
+      <span class="sidebar__avatar" aria-hidden="true">A</span>
+      <span class="sidebar__user-info">
+        <strong class="sidebar__user-name">Admin</strong>
+        <small class="sidebar__user-role">Administrador</small>
+      </span>
+      </a>
+      <button class="sidebar__logout" type="button" (click)="logout()" aria-label="Sair da conta" title="Sair da conta">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/>
+        <path d="M9 12h12m-4-4 4 4-4 4"/>
+      </svg>
+      </button>
+    </div>
+  </div>
+</aside>

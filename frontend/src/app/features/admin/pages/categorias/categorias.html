@@ -1,0 +1,319 @@
+<div class="produtos-container">
+  <header class="produtos__topo">
+    <h1 class="produtos__titulo">Gerenciamento de categorias</h1>
+    <button class="btn-adicionar" type="button" (click)="abrirModal()">
+      + Adicionar categoria
+    </button>
+  </header>
+
+  <form class="busca" role="search" (ngSubmit)="buscar()">
+    <input
+      class="busca__campo"
+      type="search"
+      name="search"
+      [(ngModel)]="termo"
+      placeholder="Buscar categoria por nome"
+      aria-label="Buscar categoria por nome"
+    />
+    <button class="busca__botao" type="submit" aria-label="Buscar">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </button>
+  </form>
+
+  @if (sucesso()) {
+    <p class="sucesso" role="status">{{ sucesso() }}</p>
+  }
+
+  <section aria-label="Lista de categorias" [attr.aria-busy]="carregando()">
+    @if (carregando()) {
+      <p class="produtos__mensagem" role="status">Carregando categorias...</p>
+      <div class="produtos-grid" aria-hidden="true">
+        @for (linha of [1, 2, 3, 4]; track linha) {
+          <div class="produto-card produto-card--skeleton">
+            <div class="produto-card__skeleton-capa"></div>
+            <div class="produto-card__conteudo"><span></span><span></span><span></span></div>
+          </div>
+        }
+      </div>
+    } @else if (erroLista()) {
+      <p class="produtos__mensagem" role="alert">{{ erroLista() }}</p>
+      <button class="btn-adicionar" type="button" (click)="carregar()">Tentar novamente</button>
+    } @else if (categoriasFiltradas().length === 0) {
+      <p class="produtos__mensagem" role="status">Nenhuma categoria encontrada.</p>
+    } @else {
+      <div class="produtos-grid">
+        @for (categoria of categoriasFiltradas(); track categoria.id) {
+          <article class="produto-card" [attr.aria-labelledby]="'produto-' + categoria.id">
+            <div class="produto-card__capa">
+              @if (categoria.imageUrl) {
+                <img
+                  [src]="categoria.imageUrl"
+                  [alt]="'Imagem da categoria ' + categoria.name"
+                  loading="lazy"
+                />
+              } @else {
+                <div class="produto-card__sem-imagem">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="m21 15-5-5L5 21"></path>
+                  </svg>
+                  <span>Sem imagem</span>
+                </div>
+              }
+            </div>
+            <div class="produto-card__conteudo">
+              <p class="produto-card__categoria">Categoria</p>
+              <h2 [id]="'produto-' + categoria.id">{{ categoria.name }}</h2>
+              <p class="produto-card__sku">
+                {{ categoria.totalProdutos }}
+                {{ categoria.totalProdutos === 1 ? 'produto vinculado' : 'produtos vinculados' }}
+              </p>
+            </div>
+            <footer class="produto-card__acoes">
+              <button
+                class="produto-card__editar"
+                type="button"
+                (click)="editar(categoria)"
+                [attr.aria-label]="'Editar ' + categoria.name"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Editar
+              </button>
+              <button
+                class="produto-card__excluir"
+                type="button"
+                (click)="deletar(categoria)"
+                [attr.aria-label]="'Excluir ' + categoria.name"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+                Excluir
+              </button>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+@if (modalAberto) {
+  <div class="modal-overlay" (click)="fecharModal()">
+    <section
+      class="modal-produto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-categoria-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-produto__topo">
+        <h2 id="modal-categoria-titulo">
+          {{ editingId !== null ? 'Editar categoria' : 'Adicionar categoria' }}
+        </h2>
+        <button
+          class="modal-produto__fechar"
+          type="button"
+          aria-label="Fechar modal"
+          [disabled]="salvando()"
+          (click)="fecharModal()"
+        >
+          &times;
+        </button>
+      </header>
+      <form class="form-produto" #form="ngForm" (ngSubmit)="salvarCategoria()">
+        <label class="form-produto__imagem seletor-imagem" for="imagem-categoria">
+          <input
+            id="imagem-categoria"
+            class="seletor-imagem__input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            [disabled]="salvando()"
+            aria-label="Selecionar imagem da categoria"
+            (change)="selecionarImagem($event)"
+          />
+          @if (imagemPreview) {
+            <img
+              class="form-produto__preview"
+              [src]="imagemPreview"
+              alt="Prévia da imagem selecionada"
+            />
+            <span class="form-produto__imagem-info">
+              <strong>Imagem da categoria</strong>
+              <small>Clique para trocar a imagem</small>
+            </span>
+          } @else {
+            <span class="form-produto__imagem-icone" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+            </span>
+            <span class="form-produto__imagem-info">
+              <strong>Imagem da categoria</strong>
+              <small>JPG, PNG ou WebP · até 2 MB</small>
+            </span>
+            <span class="form-produto__imagem-acao">Selecionar arquivo</span>
+          }
+        </label>
+        @if (erroImagem()) {
+          <p class="form-produto__erro" role="alert">{{ erroImagem() }}</p>
+        }
+        <label class="form-produto__campo" for="nome-categoria"
+          >Nome da categoria
+          <input
+            id="nome-categoria"
+            name="nome"
+            [(ngModel)]="nome"
+            required
+            maxlength="60"
+            placeholder="Ex.: Aventura"
+            [disabled]="salvando()"
+            [attr.aria-invalid]="erroCadastro() ? true : null"
+            aria-describedby="erro-cadastro"
+          />
+        </label>
+        <p id="erro-cadastro" class="form-produto__erro" role="alert">{{ erroCadastro() }}</p>
+        <footer class="modal-produto__acoes">
+          <button
+            class="modal-produto__botao modal-produto__botao--secundario"
+            type="button"
+            [disabled]="salvando()"
+            (click)="fecharModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            class="modal-produto__botao modal-produto__botao--primario"
+            type="submit"
+            [disabled]="form.invalid || !nome.trim() || salvando()"
+          >
+            {{
+              salvando()
+                ? 'Salvando...'
+                : editingId !== null
+                  ? 'Salvar alterações'
+                  : 'Adicionar categoria'
+            }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (categoriaParaExcluir; as categoria) {
+  <div class="modal-overlay" (click)="fecharModalExcluir()">
+    <section
+      class="modal-excluir"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-excluir-titulo"
+      aria-describedby="modal-excluir-descricao"
+      (click)="$event.stopPropagation()"
+    >
+      <span class="modal-excluir__icone" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 6h18"></path>
+          <path d="M8 6V4h8v2"></path>
+          <path d="m19 6-1 14H6L5 6"></path>
+          <path d="M10 11v5M14 11v5"></path>
+        </svg>
+      </span>
+
+      <h2 id="modal-excluir-titulo">Excluir categoria?</h2>
+      <p id="modal-excluir-descricao">
+        Tem certeza que deseja excluir <strong>{{ categoria.name }}</strong
+        >? Esta ação não poderá ser desfeita.
+      </p>
+      @if (erroExclusao()) {
+        <div class="modal-excluir__erro" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v6M12 17h.01"></path>
+          </svg>
+          <span>{{ erroExclusao() }}</span>
+        </div>
+      }
+      <div class="modal-excluir__acoes">
+        <button
+          class="modal-produto__botao modal-produto__botao--secundario"
+          type="button"
+          [disabled]="excluindo()"
+          (click)="fecharModalExcluir()"
+        >
+          Cancelar
+        </button>
+        <button
+          class="modal-produto__botao modal-excluir__botao-confirmar"
+          type="button"
+          [disabled]="excluindo()"
+          (click)="confirmarExclusao()"
+        >
+          {{ excluindo() ? 'Excluindo...' : 'Sim, excluir' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

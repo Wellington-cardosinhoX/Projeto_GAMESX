@@ -1,0 +1,161 @@
+<main class="orders-page" aria-labelledby="orders-title">
+  <header class="orders-hero">
+    <div>
+      <a class="orders-back" routerLink="/">← Voltar para a loja</a>
+      <p class="orders-eyebrow">MINHA CONTA / HISTÓRICO</p>
+      <h1 id="orders-title">Meus pedidos</h1>
+      <p class="orders-intro">
+        Consulte suas compras, acompanhe o andamento e reveja os itens de cada pedido.
+      </p>
+    </div>
+    <a class="orders-profile-link" routerLink="/perfil">Dados da conta</a>
+  </header>
+
+  <section class="orders-content" aria-labelledby="orders-history-title">
+    @if (checkoutSuccess()) {
+      <div class="orders-purchase-success" role="status">
+        <div><strong>Compra concluída</strong><p>Seu pedido foi confirmado e já aparece no histórico.</p></div>
+        <button type="button" aria-label="Fechar mensagem" (click)="checkoutSuccess.set(false)">×</button>
+      </div>
+    }
+    <header class="orders-content__header">
+      <div>
+        <p class="orders-section-label">REGISTRO DE COMPRAS</p>
+        <h2 id="orders-history-title">Histórico de pedidos</h2>
+      </div>
+      @if (!loading() && !error() && total() > 0) {
+        <p class="orders-count">{{ total() }} {{ total() === 1 ? 'pedido' : 'pedidos' }}</p>
+      }
+    </header>
+
+    @if (loading()) {
+      <div class="orders-loading" role="status" aria-label="Carregando pedidos">
+        @for (row of [1, 2, 3]; track row) {
+          <span></span>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="orders-feedback orders-feedback--error" role="alert">
+        <div>
+          <strong>Falha ao consultar o histórico</strong>
+          <p>{{ error() }}</p>
+        </div>
+        <button type="button" (click)="load()">Tentar novamente</button>
+      </div>
+    } @else if (orders().length === 0) {
+      <div class="orders-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M6 7h12l1 14H5L6 7Z"></path>
+          <path d="M9 9V5a3 3 0 0 1 6 0v4"></path>
+        </svg>
+        <div>
+          <h2>Você ainda não fez nenhum pedido</h2>
+          <p>Quando uma compra for concluída, os detalhes e o andamento aparecerão aqui.</p>
+        </div>
+        <a routerLink="/categorias">Explorar catálogo</a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of orders(); track order.id; let first = $first) {
+          <details class="order" [attr.open]="first ? '' : null">
+            <summary>
+              <div class="order__identity">
+                <span>Pedido</span>
+                <strong>#{{ orderNumber(order.id) }}</strong>
+              </div>
+              <div class="order__date">
+                <span>Realizado em</span>
+                <time [attr.datetime]="order.createdAt">
+                  {{ order.createdAt | date: 'dd MMM yyyy, HH:mm' : '' : 'pt-BR' }}
+                </time>
+              </div>
+              <div class="order__items">
+                <span>Conteúdo</span>
+                <strong>{{ itemLabel(order.itemsCount) }}</strong>
+              </div>
+              <span class="order-status order-status--{{ status(order).tone }}">
+                {{ status(order).label }}
+              </span>
+              <div class="order__total">
+                <span>Total</span>
+                <strong>{{ order.total | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong>
+              </div>
+              <span class="order__toggle" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                  <path d="m4 6 4 4 4-4"></path>
+                </svg>
+              </span>
+            </summary>
+
+            <div class="order__details">
+              @if (order.status.toLocaleLowerCase('pt-BR') === 'cancelado') {
+                <p class="order-cancelled">Este pedido foi cancelado e não seguirá para entrega.</p>
+              } @else if (paymentConfirmed(order)) {
+                <section class="order-progress order-progress--confirmed" aria-label="Compra confirmada">
+                  <span class="order-progress__verified" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M12 3.5 14.2 5l2.7-.1.8 2.6 2.2 1.6-.9 2.5.9 2.5-2.2 1.6-.8 2.6-2.7-.1L12 20.5l-2.2-1.3-2.7.1-.8-2.6-2.2-1.6.9-2.5-.9-2.5 2.2-1.6.8-2.6 2.7.1L12 3.5Z"></path>
+                      <path d="m8.5 12.1 2.2 2.2 4.8-4.8"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span>Pagamento aprovado</span>
+                    <strong>Compra confirmada com sucesso</strong>
+                    <p>Recebemos o pagamento. Sua licença digital já está disponível na sua conta.</p>
+                  </div>
+                </section>
+              } @else {
+                <ol class="order-progress order-progress--pending" [attr.aria-label]="'Andamento: ' + status(order).label">
+                  @for (step of trackingSteps; track step; let position = $index) {
+                    <li [class.is-complete]="position < status(order).step">
+                      <span aria-hidden="true"></span>
+                      <p>{{ step }}</p>
+                    </li>
+                  }
+                </ol>
+              }
+
+              <div class="order-products">
+                @for (item of order.items; track item.id) {
+                  <article class="order-product">
+                    <div class="order-product__cover">
+                      @if (item.coverUrl) {
+                        <img [src]="item.coverUrl" [alt]="'Capa de ' + item.name" loading="lazy" />
+                      } @else {
+                        <span aria-hidden="true">GX</span>
+                      }
+                    </div>
+                    <div class="order-product__info">
+                      <p>ITEM DO PEDIDO</p>
+                      <h3>{{ item.name }}</h3>
+                    </div>
+                    <strong class="order-product__price">
+                      {{ item.lineTotal | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                    </strong>
+                  </article>
+                }
+              </div>
+
+              <footer class="order__footer">
+                <p>Atualizado em {{ order.updatedAt | date: 'dd/MM/yyyy, HH:mm' : '' : 'pt-BR' }}</p>
+                <div><span>Total do pedido</span><strong>{{ order.total | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}</strong></div>
+              </footer>
+            </div>
+          </details>
+        }
+      </div>
+
+      @if (lastPage() > 1) {
+        <nav class="orders-pagination" aria-label="Páginas do histórico de pedidos">
+          <button type="button" [disabled]="loading() || currentPage() === 1" (click)="previousPage()">
+            Anterior
+          </button>
+          <span>Página {{ currentPage() }} de {{ lastPage() }}</span>
+          <button type="button" [disabled]="loading() || currentPage() === lastPage()" (click)="nextPage()">
+            Próxima
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</main>

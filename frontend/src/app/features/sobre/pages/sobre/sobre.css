@@ -1,0 +1,560 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;700&family=Geist+Mono:wght@400&family=Outfit:wght@800;900&display=swap");
+
+/* =========================
+   BASE
+   ========================= */
+
+.games-about {
+  --about-background: #030712;
+  --about-surface: #020617;
+  --about-card: rgb(9 13 34 / 70%);
+
+  --about-text: #f8fafc;
+  --about-muted: #94a3b8;
+  --about-accent: #00f0ff;
+  --about-purple: #8b5cf6;
+
+  --about-border: rgb(0 240 255 / 20%);
+  --about-border-subtle: rgb(0 240 255 / 10%);
+
+  --about-font-body: "Geist", sans-serif;
+  --about-font-heading: "Outfit", sans-serif;
+  --about-font-mono: "Geist Mono", monospace;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  width: 100%;
+  background: var(--about-background);
+  color: var(--about-text);
+
+  font-family: var(--about-font-body);
+  font-weight: 400;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.games-about,
+.games-about *,
+.games-about *::before,
+.games-about *::after {
+  box-sizing: border-box;
+}
+
+.games-about h1,
+.games-about h2,
+.games-about h3,
+.games-about p,
+.games-about ol,
+.games-about dl,
+.games-about dt,
+.games-about dd {
+  margin: 0;
+}
+
+.games-about ol {
+  padding: 0;
+  list-style: none;
+}
+
+.about-container {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* =========================
+   FUNDOS DECORATIVOS
+   ========================= */
+
+/*
+  Posições ajustadas ao início do conteúdo,
+  sem os 129px de header/subheader da referência.
+*/
+
+.about-glow {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.about-glow--left {
+  top: 191px;
+  left: -120px;
+
+  width: 400px;
+  height: 400px;
+
+  background: var(--about-purple);
+  opacity: 0.12;
+  filter: blur(140px);
+}
+
+.about-glow--right {
+  top: 511px;
+  right: -40px;
+
+  width: 500px;
+  height: 500px;
+
+  background: var(--about-accent);
+  opacity: 0.07;
+  filter: blur(160px);
+}
+
+.about-glow--bottom {
+  top: 1371px;
+  left: 340px;
+
+  width: 450px;
+  height: 450px;
+
+  background: var(--about-purple);
+  opacity: 0.08;
+  filter: blur(150px);
+}
+
+/* =========================
+   ELEMENTOS COMPARTILHADOS
+   ========================= */
+
+.about-section {
+  position: relative;
+  padding: 80px 64px;
+}
+
+.about-section > .about-container {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.about-section__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.about-section__heading--center {
+  align-items: center;
+  text-align: center;
+}
+
+.about-section__title {
+  font-family: var(--about-font-heading);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 40px;
+}
+
+.about-section__description {
+  width: 100%;
+  max-width: 600px;
+
+  color: var(--about-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Rótulos técnicos */
+
+.about-system {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--about-accent);
+  font-family: var(--about-font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 13px;
+  letter-spacing: 1px;
+}
+
+.about-system::before {
+  content: "";
+  flex: 0 0 6px;
+
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+
+  background: var(--about-accent);
+  filter: blur(2px);
+}
+
+/* Cantos tecnológicos */
+
+.about-corners {
+  position: relative;
+}
+
+.about-corners::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+
+  background:
+    linear-gradient(var(--about-accent), var(--about-accent))
+      left top / 12px 2px,
+    linear-gradient(var(--about-accent), var(--about-accent))
+      left top / 2px 12px,
+
+    linear-gradient(var(--about-accent), var(--about-accent))
+      right top / 12px 2px,
+    linear-gradient(var(--about-accent), var(--about-accent))
+      right top / 2px 12px,
+
+    linear-gradient(var(--about-accent), var(--about-accent))
+      left bottom / 12px 2px,
+    linear-gradient(var(--about-accent), var(--about-accent))
+      left bottom / 2px 12px,
+
+    linear-gradient(var(--about-accent), var(--about-accent))
+      right bottom / 12px 2px,
+    linear-gradient(var(--about-accent), var(--about-accent))
+      right bottom / 2px 12px;
+
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* =========================
+   SOBRE NÓS
+   ========================= */
+
+.about-hero {
+  position: relative;
+  padding: 120px 64px 80px;
+}
+
+.about-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.about-hero__title {
+  font-family: var(--about-font-heading);
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+
+.about-hero__description {
+  width: 100%;
+  max-width: 720px;
+
+  color: var(--about-muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* =========================
+   NOSSA MISSÃO
+   ========================= */
+
+.about-mission {
+  position: relative;
+  padding: 40px 64px 80px;
+}
+
+.about-mission__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 631fr) minmax(0, 633fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.about-mission__content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.about-mission__title {
+  font-family: var(--about-font-heading);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 45px;
+}
+
+.about-mission__description {
+  color: var(--about-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.about-mission__visual {
+  width: 100%;
+  height: 380px;
+}
+
+/* Caso uma imagem seja adicionada posteriormente */
+.about-mission__visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* =========================
+   INDICADORES
+   ========================= */
+
+.about-stats {
+  position: relative;
+  padding: 59px 64px;
+
+  border-top: 1px solid var(--about-border);
+  border-bottom: 1px solid var(--about-border);
+  background: var(--about-surface);
+}
+
+.about-stats__grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.about-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  width: 260px;
+  min-width: 0;
+  padding: 19px;
+
+  border: 1px solid var(--about-border-subtle);
+  border-radius: 6px;
+  background: var(--about-card);
+}
+
+/* Ordem visual da referência:
+   rótulo técnico → número → descrição */
+
+.about-stat__system {
+  order: 0;
+
+  color: var(--about-accent);
+  font-family: var(--about-font-mono);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.about-stat__value {
+  order: 1;
+
+  color: var(--about-accent);
+  font-family: var(--about-font-heading);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 50px;
+}
+
+.about-stat__label {
+  order: 2;
+
+  font-family: var(--about-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+}
+
+/* =========================
+   NOSSA HISTÓRIA
+   ========================= */
+
+.about-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.about-milestone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 0;
+  min-height: 198px;
+  padding: 23px;
+
+  border: 1px solid var(--about-border);
+  border-radius: 8px;
+  background: var(--about-card);
+}
+
+.about-milestone__year-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-milestone__year {
+  color: var(--about-accent);
+  font-family: var(--about-font-heading);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 35px;
+}
+
+.about-milestone__line {
+  width: 100px;
+  max-width: 100%;
+  height: 1px;
+
+  background: var(--about-border);
+}
+
+.about-milestone__title {
+  font-family: var(--about-font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 23px;
+}
+
+.about-milestone__description {
+  color: var(--about-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================
+   NOSSOS VALORES
+   ========================= */
+
+.about-values {
+  padding-block: 79px;
+
+  border-top: 1px solid var(--about-border);
+  border-bottom: 1px solid var(--about-border);
+  background: var(--about-surface);
+}
+
+.about-values__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.about-value {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 0;
+  padding: 23px;
+
+  border: 1px solid var(--about-border);
+  border-radius: 6px;
+  background: var(--about-background);
+}
+
+.about-value__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-value__icon-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 40px;
+
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+
+  background: rgb(0 240 255 / 10%);
+  color: var(--about-accent);
+}
+
+.about-value__icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.about-value__title {
+  min-width: 0;
+
+  font-family: var(--about-font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 23px;
+}
+
+.about-value__description {
+  color: var(--about-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================
+   CEO DA EMPRESA
+   ========================= */
+
+.about-team-card {
+  overflow: hidden;
+
+  width: 100%;
+  border: 1px solid var(--about-border);
+  border-radius: 6px;
+  background: var(--about-card);
+}
+
+.about-team-card__media {
+  width: 100%;
+  height: 219px;
+}
+
+/* Caso uma foto seja adicionada posteriormente */
+.about-team-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-team-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 20px 19px 19px;
+}
+
+.about-team-card__name {
+  font-family: var(--about-font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 23px;
+}
+
+.about-team-card__role {
+  color: var(--about-muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.about-team {
+    border-bottom: 1px solid var(--about-border);
+}
+

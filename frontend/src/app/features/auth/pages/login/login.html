@@ -1,0 +1,144 @@
+<main class="register-page">
+  <section class="register-hero" aria-labelledby="register-hero-title">
+    <header class="register-hero__header">
+      <span class="register-hero__logo">GAMESX</span>
+
+      <span class="register-hero__status">
+        <span class="register-hero__status-dot" aria-hidden="true"></span>
+        SYS_ONLINE
+      </span>
+    </header>
+
+    <div class="register-hero__content">
+      <div class="register-hero__headings">
+        <h1 id="register-hero-title" class="register-hero__title">
+          FAÇA LOGIN<br>
+          NO GAMESX
+        </h1>
+      </div>
+
+      <p class="register-hero__description">
+        Acesse lançamentos exclusivos de games, ofertas antecipadas e
+        uma comunidade de jogadores de elite ao redor do mundo.
+        Compra 100% segura e verificada.
+      </p>
+
+      <div class="register-hero__divider" aria-hidden="true">
+        <span class="register-hero__divider-line"></span>
+        <span class="register-hero__divider-dot"></span>
+        <span class="register-hero__divider-trail"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="register-panel" aria-labelledby="register-form-title">
+    <div class="register-panel__glow" aria-hidden="true"></div>
+
+    <div class="register-card">
+      <span class="register-card__corner register-card__corner--top-left" aria-hidden="true"></span>
+      <span class="register-card__corner register-card__corner--top-right" aria-hidden="true"></span>
+      <span class="register-card__corner register-card__corner--bottom-left" aria-hidden="true"></span>
+      <span class="register-card__corner register-card__corner--bottom-right" aria-hidden="true"></span>
+
+      <header class="register-card__header">
+        <h2 id="register-form-title" class="register-card__title">Autenticação</h2>
+        <p class="register-card__subtitle">Por favor, adicione suas credenciais</p>
+      </header>
+
+      <form class="register-form" (ngSubmit)="efetuarLogin()">
+        <div class="register-form__fields">
+
+          <div class="register-field register-field--email">
+            <div class="register-field__heading">
+              <label for="register-email" class="register-field__label">Email</label>
+              <span class="register-field__status" aria-hidden="true">[SYS_ACTIVE]</span>
+            </div>
+
+            <div class="register-field__control">
+              <svg class="register-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true" focusable="false">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+
+              <input
+                id="register-email"
+                class="register-field__input"
+                type="email"
+                name="email"
+                placeholder="v.cybernetic@gamex.games"
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+                [(ngModel)]="email"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="register-field">
+            <div class="register-field__heading">
+              <label for="register-password" class="register-field__label">Senha</label>
+            </div>
+
+            <div class="register-field__control">
+              <svg class="register-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true" focusable="false">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+
+              <input
+                id="register-password"
+                class="register-field__input"
+                [type]="mostrarSenha ? 'text' : 'password'"
+                name="password"
+                placeholder="supersecurepassword123"
+                autocomplete="current-password"
+                [(ngModel)]="password"
+                required
+              >
+
+              <button
+                class="register-field__toggle"
+                type="button"
+                [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'"
+                [attr.aria-pressed]="mostrarSenha"
+                (click)="mostrarSenha = !mostrarSenha"
+              >
+                @if (mostrarSenha) {
+                  <svg class="register-field__icon register-field__icon--eye" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                       aria-hidden="true" focusable="false">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                } @else {
+                  <svg class="register-field__icon register-field__icon--eye" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                       aria-hidden="true" focusable="false">
+                    <path d="m2 2 20 20"></path>
+                    <path d="M9.88 9.88a3 3 0 0 0 4.24 4.24"></path>
+                    <path d="M10.73 5.08A10.94 10.94 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-3.03 3.88"></path>
+                    <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a10.5 10.5 0 0 0 5.39-1.61"></path>
+                  </svg>
+                }
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        @if (erro) {
+          <p class="register-form__erro" role="alert">{{ erro }}</p>
+        }
+
+        <button class="register-form__submit" type="submit" [disabled]="carregando">
+          {{ carregando ? 'Conectando...' : 'Inicializar Sessão' }}
+        </button>
+      </form>
+    </div>
+  </section>
+</main>

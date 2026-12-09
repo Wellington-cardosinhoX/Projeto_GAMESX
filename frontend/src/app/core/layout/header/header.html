@@ -1,0 +1,277 @@
+<header class="header">
+  <div class="header-top">
+    <div class="header-container">
+      <img src="/assets/img/Logo.png" alt="logo da empresa" style="height: 65px; width: 162px" />
+      <nav>
+        <ul class="header-ul">
+          <li>
+            <a routerLink="/">HOME</a>
+          </li>
+          <li>
+            <a routerLink="/categorias">CATEGORIAS</a>
+          </li>
+          <li>
+            <a routerLink="/sobre">SOBRE</a>
+          </li>
+          <li>
+            <a routerLink="/ajuda">AJUDA</a>
+          </li>
+          @if (auth.isLoggedIn()) {
+            <li>
+              <a routerLink="/pedidos" routerLinkActive="header-link--active">MEUS PEDIDOS</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+
+    @if (auth.isLoggedIn()) {
+      <div class="account-actions">
+        <div class="account-popover header-popover">
+          <button
+            id="notifications-trigger"
+            class="notification-trigger"
+            type="button"
+            [attr.aria-label]="
+              notifications.unread()
+                ? 'Notificações: ' + notifications.unread() + ' não lidas'
+                : 'Notificações'
+            "
+            [attr.aria-expanded]="open() === 'notifications'"
+            aria-controls="notifications-panel"
+            (click)="toggle('notifications')"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+            </svg>
+            @if (notifications.unread() > 0) {
+              <span class="notification-dot" aria-hidden="true"></span>
+            }
+          </button>
+          @if (open() === 'notifications') {
+            <section
+              id="notifications-panel"
+              class="account-dropdown notifications-panel"
+              aria-label="Notificações"
+            >
+              <div class="dropdown-heading">
+                <strong>Notificações</strong><span>{{ notifications.unread() }} novas</span>
+              </div>
+              @if (loading()) {
+                <p class="notification-empty" role="status">Carregando notificações…</p>
+              } @else if (notificationError()) {
+                <div class="notification-empty" role="alert">
+                  <p>{{ notificationError() }}</p>
+                  <button type="button" (click)="loadNotifications()">Tentar novamente</button>
+                </div>
+              } @else {
+                @if (notifications.unread()) {
+                  <button
+                    class="mark-read"
+                    type="button"
+                    [disabled]="marking()"
+                    (click)="markRead()"
+                  >
+                    Marcar todas como lidas
+                  </button>
+                }
+                <div class="notification-list">
+                  @for (item of notifications.items(); track item.id) {
+                    <article class="notification-item" [class.unread]="!item.read_at">
+                      <strong>{{ item.data.title }}</strong>
+                      <p>{{ item.data.message }}</p>
+                      <time>{{ item.created_at | date: 'dd/MM/yyyy HH:mm' }}</time>
+                    </article>
+                  } @empty {
+                    <div class="notification-empty">
+                      <p>Nenhuma notificação por enquanto.</p>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+        </div>
+        <div class="account-popover header-popover">
+          <button
+            id="profile-trigger"
+            class="profile-trigger"
+            type="button"
+            [attr.aria-expanded]="open() === 'profile'"
+            aria-controls="profile-panel"
+            (click)="toggle('profile')"
+          >
+            <span class="user-avatar">
+              @if (auth.user()?.avatar_url) {
+                <img [src]="auth.user()?.avatar_url" alt="" />
+              } @else {
+                {{ initials() }}
+              }
+            </span>
+            <span class="profile-label">{{ auth.user()?.name || 'Minha conta' }}</span>
+            <svg
+              class="profile-chevron"
+              [class.expanded]="open() === 'profile'"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (open() === 'profile') {
+            <div id="profile-panel" class="account-dropdown profile-panel">
+              <div class="dropdown-identity">
+                <span>{{ auth.user()?.email }}</span>
+              </div>
+              <a routerLink="/pedidos" (click)="open.set(null)">Meus pedidos</a>
+              <a routerLink="/perfil" (click)="open.set(null)">Gerenciar perfil</a>
+              @if (auth.isAdmin()) {
+                <a routerLink="admin/dashboard" (click)="open.set(null)">Ir para a área admistrativa</a>
+              }
+              <button class="logout-button" type="button" (click)="logout()">Sair da conta</button>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="header-group__button">
+        <button routerLink="/login" class="btn button-primary">
+          <span class="titulo-iniciar">INICIAR SESSÃO</span>
+        </button>
+        <button routerLink="/cadastro" class="btn button-cadastrar">
+          <span class="titulo-cadastrar">CADASTRAR</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="header__bottom">
+    <div class="header__row">
+      <div class="header-bottom__recommendation">
+        <div class="header-menu header-popover">
+          <button
+            id="explore-trigger"
+            class="header-menu__trigger"
+            type="button"
+            [attr.aria-expanded]="open() === 'explore'"
+            aria-controls="explore-menu"
+            (click)="toggle('explore')"
+          >
+            Explorar
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (open() === 'explore') {
+            <nav id="explore-menu" class="header-menu__panel" aria-label="Explorar a loja">
+              <header><span>EXPLORAR</span><strong>Encontre seu próximo jogo</strong></header>
+              <a routerLink="/categorias" (click)="closeMenu()"
+                ><strong>Catálogo completo</strong><small>Todos os jogos disponíveis</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'recentes' }"
+                (click)="closeMenu()"
+                ><strong>Novidades</strong><small>Os títulos adicionados recentemente</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'menor-preco' }"
+                (click)="closeMenu()"
+                ><strong>Menor preço</strong><small>Comece pelas opções mais acessíveis</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'maior-preco' }"
+                (click)="closeMenu()"
+                ><strong>Edições premium</strong><small>Veja os maiores lançamentos</small></a
+              >
+            </nav>
+          }
+        </div>
+
+        <div class="header-menu header-popover">
+          <button
+            id="recommendations-trigger"
+            class="header-menu__trigger"
+            type="button"
+            [attr.aria-expanded]="open() === 'recommendations'"
+            aria-controls="recommendations-menu"
+            (click)="toggle('recommendations')"
+          >
+            Recomendações
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+          @if (open() === 'recommendations') {
+            <nav
+              id="recommendations-menu"
+              class="header-menu__panel"
+              aria-label="Recomendações da loja"
+            >
+              <header>
+                <span>SELEÇÕES GAMESX</span><strong>Atalhos que ajudam a escolher</strong>
+              </header>
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'mais-vendidos' }"
+                (click)="closeMenu()"
+                ><strong>Mais vendidos</strong
+                ><small>Preferidos dos jogadores nos últimos 30 dias</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'menor-preco', precoMax: 50 }"
+                (click)="closeMenu()"
+                ><strong>Até R$ 50</strong><small>Boas opções para gastar menos</small></a
+              >
+              <a
+                routerLink="/categorias"
+                [queryParams]="{ ordem: 'menor-preco', precoMax: 100 }"
+                (click)="closeMenu()"
+                ><strong>Até R$ 100</strong><small>Jogos selecionados por faixa de preço</small></a
+              >
+            </nav>
+          }
+        </div>
+      </div>
+
+      <div class="header__actions">
+        <form
+          class="header__search"
+          role="search"
+          (submit)="submitSearch(); $event.preventDefault()"
+        >
+          <label class="sr-only" for="store-search">Buscar jogos na loja</label>
+          <input
+            id="store-search"
+            type="search"
+            name="storeSearch"
+            placeholder="Buscar na loja"
+            autocomplete="off"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+          <button class="header__search-btn btn button-primary" type="submit" aria-label="Buscar">
+            <img src="/assets/img/Lupa.png" alt="" />
+          </button>
+        </form>
+
+        <button class="header__cart btn button-primary" routerLink="/carrinho">
+          <img src="/assets/img/Carrinho.png" alt="carrinho de compras" />
+          <span>Carrinho {{ auth.isLoggedIn() ? cart.itemsCount() : 0 }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  color: var(--texto);
+}
+
+.form-produto__campo,
+.form-produto__erro {
+  grid-column: 1 / -1;
+}
+.form-produto__erro {
+  margin: 0;
+  color: #ffb4b4;
+}
+.sucesso {
+  color: #8fe6b0;
+}
+
+.modal-excluir__erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 82 82 / 45%);
+  border-radius: 8px;
+  background: rgb(255 82 82 / 10%);
+  color: #ffb4b4;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.modal-excluir__erro svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  stroke-width: 1.8;
+}

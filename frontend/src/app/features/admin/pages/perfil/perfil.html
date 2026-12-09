@@ -1,0 +1,91 @@
+<main class="profile" aria-labelledby="profile-title">
+  <header class="profile__header">
+    <p class="eyebrow">Minha conta</p>
+    <h1 id="profile-title">Meu perfil</h1>
+    <p>Suas informações pessoais, segurança e preferências do painel.</p>
+  </header>
+
+  <div class="profile__layout">
+    <aside class="profile__summary" aria-label="Resumo do perfil">
+      <div class="profile__summary_top">
+        <div class="profile__avatar" aria-hidden="true">{{ (profile()?.display_name || profile()?.name || 'A').slice(0, 1) }}</div>
+        <div class="profile__action">
+          <h2>{{ profile()?.display_name || profile()?.name || 'Administrador' }}</h2>
+          <span class="role">Acesso administrativo</span>
+        </div>
+      </div>
+<!--       
+      <nav class="profile__sections" aria-label="Seções do perfil">
+        <a href="#personal">Informações pessoais <span aria-hidden="true">↗</span></a>
+        <a href="#security">Senha e segurança <span aria-hidden="true">↗</span></a>
+        <a href="#preferences">Preferências <span aria-hidden="true">↗</span></a>
+        <a href="#sessions">Sessões e acessos <span aria-hidden="true">↗</span></a>
+      </nav>
+      <p class="summary-note">Mantenha seu e-mail atualizado para receber avisos e recuperar o acesso à conta.</p> -->
+    </aside>
+
+    <div class="profile__content">
+      @if (loading()) { <p role="status">Carregando perfil...</p> }
+      @if (error()) { <p class="form-message form-message--error" role="alert">{{ error() }}</p> }
+      @if (success()) { <p class="form-message form-message--success" role="status">{{ success() }}</p> }
+      <section class="panel" id="personal" aria-labelledby="personal-title">
+        <header class="panel__header"><h2 id="personal-title">Informações pessoais</h2><p>Como você aparece no painel e recebe nossos contatos.</p></header>
+        <div class="panel__body">
+          <div class="photo-row">
+            @if (profile()?.avatar_url) { <img class="photo-placeholder" [src]="profile()?.avatar_url" alt="Foto do perfil"> }
+            @else { <span class="photo-placeholder" aria-hidden="true">{{ profile()?.name?.slice(0, 1) || 'A' }}</span> }
+            <p class="hint">Foto do perfil</p>
+          </div>
+          <div class="field-grid">
+
+            <label for="profile-name">
+              Nome completo 
+              <input id="profile-name" name="name" [(ngModel)]="form.name" [disabled]="loading()" autocomplete="name" placeholder="Seu nome completo">
+            </label>
+
+            <label for="profile-display-name">
+              <div class="profile-display-optional">
+                Nome de exibição 
+                <span class="optional">Opcional</span>
+              </div>
+              <input id="profile-display-name" name="display_name" [(ngModel)]="form.display_name" [disabled]="loading()" autocomplete="nickname" placeholder="Como prefere ser chamado">
+            </label>
+
+            <label for="profile-email">
+              E-mail
+              <input id="profile-email" name="email" type="email" [(ngModel)]="form.email" [disabled]="loading()" autocomplete="email" placeholder="Seu e-mail de acesso">
+            </label>
+
+            <label for="profile-phone">
+              <div class="profile-display-optional">
+                Telefone 
+                <span class="optional">Opcional</span>
+              </div>
+              <input id="profile-phone" name="phone" type="tel" [(ngModel)]="form.phone" [disabled]="loading()" autocomplete="tel" placeholder="(00) 00000-0000">
+            </label>
+          </div>
+          <dl class="account-info">
+            <div>
+              <dt>Perfil de acesso</dt>
+              <dd>{{ profile()?.role === 'admin' ? 'Administrador' : 'Conta' }}</dd>
+            </div>
+          </dl>
+        </div>
+        <footer class="panel__footer"><button class="primary" type="button" (click)="saveProfile()" [disabled]="loading() || saving()">{{ saving() ? 'Salvando...' : 'Salvar informações' }}</button></footer>
+      </section>
+
+      <section class="panel" id="security" aria-labelledby="security-title">
+        <header class="panel__header"><h2 id="security-title">Senha e segurança</h2><p>Proteja o acesso à sua conta administrativa.</p></header>
+        <div class="panel__body">
+          <label for="current-password">Senha atual<input id="current-password" name="current_password" [(ngModel)]="currentPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha atual"></label>
+          <div class="field-grid">
+            <label for="new-password">Nova senha<input id="new-password" name="password" [(ngModel)]="newPassword" type="password" autocomplete="new-password" placeholder="Crie uma nova senha" aria-describedby="password-hint"></label>
+            <label for="confirm-password">Confirmar nova senha<input id="confirm-password" name="password_confirmation" [(ngModel)]="passwordConfirmation" type="password" autocomplete="new-password" placeholder="Repita a nova senha"></label>
+          </div>
+          <p class="hint" id="password-hint">Use pelo menos 8 caracteres. Combine letras, números e símbolos.</p>
+        </div>
+        <footer class="panel__footer"><button class="primary" type="button" (click)="updatePassword()" [disabled]="savingPassword()">{{ savingPassword() ? 'Atualizando...' : 'Atualizar senha' }}</button></footer>
+      </section>
+    </div>
+  </div>
+</main>

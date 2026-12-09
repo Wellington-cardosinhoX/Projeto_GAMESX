@@ -1,0 +1,208 @@
+/* =========================
+   FOOTER
+   ========================= */
+
+.footer {
+  --footer-background: #030712;
+  --footer-text: #f8fafc;
+  --footer-text-muted: #94a3b8;
+  --footer-accent: #00f0ff;
+  --footer-border: rgb(0 240 255 / 20%);
+  --footer-social-background: rgb(15 23 42 / 50%);
+
+  --footer-font-body: "Geist", sans-serif;
+  --footer-font-heading: "Outfit", sans-serif;
+  --footer-font-mono: "Geist Mono", monospace;
+
+  width: 100%;
+  padding: 80px 64px 40px;
+
+  background: var(--footer-background);
+  color: var(--footer-text-muted);
+
+  font-family: var(--footer-font-body);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.footer__container {
+  width: 100%;
+  margin-inline: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+/* ÁREA SUPERIOR */
+
+.footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+/* Marca */
+
+.footer__brand {
+  flex: 0 0 340px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer__logo {
+  display: inline-block;
+
+  color: var(--footer-text);
+  font-family: var(--footer-font-heading);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 23px;
+  letter-spacing: 2px;
+}
+
+.footer__description {
+  width: 100%;
+  color: var(--footer-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Indicador do sistema */
+
+.footer__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--footer-accent);
+  font-family: var(--footer-font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 13px;
+  letter-spacing: 1px;
+}
+
+.footer__status-dot {
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: var(--footer-accent);
+  filter: blur(2px);
+}
+
+/* Colunas de navegação */
+
+.footer__nav {
+  flex: 0 0 180px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer__title {
+  color: var(--footer-accent);
+  font-family: var(--footer-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+}
+
+.footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer__links a {
+  display: inline-block;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 17px;
+
+  transition: color 160ms ease;
+}
+
+.footer__links a:hover {
+  color: var(--footer-accent);
+}
+
+/* BARRA INFERIOR */
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+
+  border-top: 1px solid var(--footer-border);
+  padding-top: 20px;
+}
+
+.footer__copyright {
+  color: var(--footer-text-muted);
+  font-family: var(--footer-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+}
+
+/* Atalhos */
+
+.footer__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer__shortcuts a {
+  display: inline-block;
+  padding-block: 8px;
+  color: var(--footer-text-muted);
+  transition: color 160ms ease;
+}
+
+.footer__shortcuts a:hover {
+  color: var(--footer-accent);
+}
+
+/* Acessibilidade: navegação por teclado */
+.footer a:focus-visible {
+  outline: 2px solid var(--footer-accent);
+  outline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .footer {
+    padding: 48px 24px 24px;
+  }
+
+  .footer__container {
+    gap: 40px;
+  }
+
+  .footer__brand {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .footer__nav {
+    flex: 1 1 180px;
+  }
+
+  .footer__links a {
+    padding-block: 6px;
+  }
+}

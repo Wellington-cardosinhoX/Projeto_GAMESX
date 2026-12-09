@@ -1,0 +1,525 @@
+<div class="produtos-container">
+  <header class="produtos__topo">
+    <h1 class="produtos__titulo">Gerenciamento de produtos</h1>
+    <button class="btn-adicionar" type="button" (click)="abrirModal()">
+      + Adicionar novo jogo
+    </button>
+  </header>
+
+  <form class="busca" role="search" (ngSubmit)="buscar($event)">
+    <input
+      class="busca__campo"
+      type="search"
+      name="search"
+      [(ngModel)]="termo"
+      placeholder="Buscar produto por nome ou SKU"
+      aria-label="Buscar produto por nome ou SKU"
+    />
+    <button class="busca__botao" type="submit" aria-label="Buscar">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </button>
+  </form>
+
+  <section aria-label="Lista de produtos" [attr.aria-busy]="carregando()">
+    @if (carregando()) {
+      <p class="produtos__mensagem" role="status">Carregando jogos...</p>
+      <div class="produtos-grid" aria-hidden="true">
+        @for (linha of [1, 2, 3, 4]; track linha) {
+          <div class="produto-card produto-card--skeleton">
+            <div class="produto-card__skeleton-capa"></div>
+            <div class="produto-card__conteudo"><span></span><span></span><span></span></div>
+          </div>
+        }
+      </div>
+    } @else if (produtos().length === 0) {
+      <p class="produtos__mensagem" role="status">Nenhum produto encontrado.</p>
+    } @else {
+      <div class="produtos-grid">
+        @for (produto of produtos(); track produto.id) {
+          <article class="produto-card" [attr.aria-labelledby]="'produto-' + produto.id">
+            <div class="produto-card__capa">
+              @if (produto.coverUrl) {
+                <img [src]="produto.coverUrl" [alt]="'Capa de ' + produto.name" loading="lazy" />
+              } @else {
+                <div class="produto-card__sem-imagem">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="m21 15-5-5L5 21"></path>
+                  </svg>
+                  <span>Sem imagem</span>
+                </div>
+              }
+              <span
+                class="status produto-card__status"
+                [class.status--ativo]="produto.status === 'ativo'"
+                [class.status--inativo]="produto.status === 'inativo'"
+              >
+                {{ produto.status === 'ativo' ? 'Ativo' : 'Inativo' }}
+              </span>
+            </div>
+            <div class="produto-card__conteudo">
+              <p class="produto-card__categoria">{{ produto.category || 'Sem categoria' }}</p>
+              <h2 [id]="'produto-' + produto.id">{{ produto.name }}</h2>
+              <p class="produto-card__sku">SKU: {{ produto.sku }}</p>
+              <p class="produto-card__preco">{{ produto.price | currency: 'BRL' }}</p>
+            </div>
+            <footer class="produto-card__acoes">
+              <button
+                class="produto-card__editar"
+                type="button"
+                (click)="editar(produto)"
+                [attr.aria-label]="'Editar ' + produto.name"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Editar
+              </button>
+              <button
+                class="produto-card__excluir"
+                type="button"
+                (click)="deletar(produto)"
+                [attr.aria-label]="'Excluir ' + produto.name"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+                Excluir
+              </button>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+@if (modalAberto) {
+  <div class="modal-overlay" (click)="fecharModal()">
+    <section
+      class="modal-produto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-produto-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-produto__topo">
+        <h2 id="modal-produto-titulo">{{ editingId ? 'Editar jogo' : 'Adicionar novo jogo' }}</h2>
+        <button
+          class="modal-produto__fechar"
+          type="button"
+          aria-label="Fechar modal"
+          (click)="fecharModal()"
+        >
+          &times;
+        </button>
+      </header>
+
+      <form class="form-produto" (ngSubmit)="adicionarProduto()">
+        <label class="form-produto__imagem seletor-imagem" for="imagem-novo-produto">
+          <input
+            id="imagem-novo-produto"
+            class="seletor-imagem__input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            [disabled]="salvando"
+            aria-label="Selecionar capa do jogo"
+            (change)="selecionarImagem($event)"
+          />
+          @if (imagemPreview) {
+            <img
+              class="form-produto__preview"
+              [src]="imagemPreview"
+              alt="Prévia da imagem selecionada"
+            />
+            <span class="form-produto__imagem-info"
+              ><strong>Capa do jogo</strong><small>Clique para trocar a capa</small></span
+            >
+          } @else {
+            <span class="form-produto__imagem-icone" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+            </span>
+            <span class="form-produto__imagem-info"
+              ><strong>Capa do jogo</strong><small>JPG, PNG ou WebP · até 2 MB</small></span
+            >
+            <span class="form-produto__imagem-acao">Selecionar arquivo</span>
+          }
+        </label>
+
+        <section class="product-gallery-editor" aria-labelledby="gallery-editor-title">
+          <header>
+            <div>
+              <h3 id="gallery-editor-title">Galeria do jogo</h3>
+              <p>
+                Adicione capturas de tela e outras imagens deste jogo para o carrossel da página de
+                detalhes.
+              </p>
+            </div>
+            <span>{{ galeriaExistente.length + novasImagens.length }}/8</span>
+          </header>
+          <input
+            #galleryInput
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            [disabled]="salvando"
+            (change)="selecionarGaleria($event)"
+          />
+          <button
+            class="gallery-upload"
+            type="button"
+            (click)="galleryInput.click()"
+            [disabled]="salvando || galeriaExistente.length + novasImagens.length >= 8"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8" cy="8" r="1.5" />
+              <path d="m3 17 6-6 4 4 3-3 5 5" />
+            </svg>
+            <span
+              >Adicionar imagens<small>Você pode selecionar vários arquivos de uma vez</small></span
+            ><span aria-hidden="true">+</span>
+          </button>
+          <p class="gallery-help">
+            Até 8 imagens extras, além da capa. JPG, PNG ou WebP de até 2 MB cada. Máximo de 10 MB
+            por envio, incluindo a capa.
+          </p>
+          @if (erroGaleria) {
+            <p class="form-produto__erro" role="alert">{{ erroGaleria }}</p>
+          }
+          @if (galeriaExistente.length || novasImagens.length) {
+            <div class="gallery-editor-grid">
+              @for (image of galeriaExistente; track image.id; let index = $index) {
+                <figure>
+                  <img [src]="image.url" [alt]="'Imagem salva ' + (index + 1)" />
+                  <figcaption>
+                    <span>Imagem {{ index + 1 }}</span
+                    ><button
+                      type="button"
+                      (click)="removerImagemExistente(image)"
+                      [disabled]="salvando"
+                      [attr.aria-label]="'Remover imagem ' + (index + 1)"
+                    >
+                      Remover
+                    </button>
+                  </figcaption>
+                </figure>
+              }
+              @for (image of novasImagens; track image.url; let index = $index) {
+                <figure class="gallery-pending">
+                  <img [src]="image.url" [alt]="image.file.name" />
+                  <figcaption>
+                    <span>Nova imagem</span
+                    ><button
+                      type="button"
+                      (click)="removerNovaImagem(index)"
+                      [disabled]="salvando"
+                      [attr.aria-label]="'Remover ' + image.file.name"
+                    >
+                      Remover
+                    </button>
+                  </figcaption>
+                </figure>
+              }
+            </div>
+          }
+          <p class="gallery-help">
+            As imagens serão adicionadas ou removidas ao salvar o jogo. A capa é gerenciada
+            separadamente acima.
+          </p>
+        </section>
+
+        <label class="form-produto__campo"
+          >Produto
+          <input name="nome" [(ngModel)]="novoProduto.name" required placeholder="Nome do jogo" />
+        </label>
+
+        <label class="form-produto__campo"
+          >SKU
+          <input name="sku" [(ngModel)]="novoProduto.sku" required placeholder="Ex.: GM-4555" />
+        </label>
+
+        <label class="form-produto__campo"
+          >Categoria
+          <select name="categoryId" [(ngModel)]="novoProduto.categoryId" required>
+            <option [ngValue]="null" disabled>Selecione</option>
+            @for (c of categorias(); track c.id) {
+              <option [ngValue]="c.id">{{ c.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="form-produto__campo"
+          >Preço (R$)
+          <input
+            name="preco"
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="novoProduto.price"
+            required
+          />
+        </label>
+
+        <label class="form-produto__campo"
+          >Status
+          <select name="status" [(ngModel)]="novoProduto.status">
+            <option value="ativo">Ativo</option>
+            <option value="inativo">Inativo</option>
+          </select>
+        </label>
+
+        <label class="form-produto__campo form-produto__descricao"
+          >Descrição do jogo
+          <textarea
+            name="description"
+            [(ngModel)]="novoProduto.description"
+            rows="5"
+            placeholder="Conte sobre a história, a jogabilidade e os recursos do jogo."
+          ></textarea>
+          <small>Este texto aparece na seção “Sobre o jogo” da loja.</small>
+        </label>
+
+        <section class="related-picker" aria-labelledby="related-picker-title">
+          <header>
+            <div>
+              <h3 id="related-picker-title">Jogos relacionados</h3>
+              <p>
+                Escolha até 6 títulos para recomendar nesta página. A seleção vale apenas para este
+                jogo.
+              </p>
+            </div>
+            <span>{{ relacionados.length }}/6</span>
+          </header>
+          @if (relacionados.length) {
+            <ul class="related-selected" aria-label="Jogos selecionados">
+              @for (item of relacionados; track item.id) {
+                <li>
+                  <span
+                    >{{ item.name }}
+                    @if (item.status === 'inativo') {
+                      <small>Inativo — oculto na loja</small>
+                    }</span
+                  ><button
+                    type="button"
+                    (click)="removerRelacionado(item.id)"
+                    [disabled]="salvando"
+                    [attr.aria-label]="'Remover ' + item.name"
+                  >
+                    ×
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="related-hint">
+              Nenhum jogo selecionado. A seção só aparece na loja quando houver recomendações
+              disponíveis.
+            </p>
+          }
+          <div class="related-search">
+            <input
+              type="search"
+              name="relatedSearch"
+              [(ngModel)]="buscaRelacionados"
+              (keydown.enter)="$event.preventDefault(); buscarRelacionados()"
+              placeholder="Buscar por nome ou SKU"
+              aria-label="Buscar jogos relacionados"
+            /><button type="button" (click)="buscarRelacionados()">Buscar</button>
+          </div>
+          @if (carregandoRelacionados()) {
+            <p class="related-hint" role="status">Buscando jogos…</p>
+          } @else if (erroRelacionados()) {
+            <p class="related-hint" role="alert">{{ erroRelacionados() }}</p>
+          } @else {
+            <div class="related-options">
+              @for (item of opcoesRelacionados(); track item.id) {
+                <button
+                  type="button"
+                  class="related-option"
+                  (click)="adicionarRelacionado(item)"
+                  [disabled]="
+                    salvando || relacionadoSelecionado(item.id) || relacionados.length >= 6
+                  "
+                  [attr.aria-label]="'Selecionar ' + item.name"
+                >
+                  @if (item.coverUrl) {
+                    <img [src]="item.coverUrl" alt="" loading="lazy" />
+                  } @else {
+                    <span class="related-option__placeholder" aria-hidden="true">—</span>
+                  }
+                  <span class="related-option__name"
+                    >{{ item.name
+                    }}<small
+                      >{{ item.sku }} · {{ item.status === 'ativo' ? 'Ativo' : 'Inativo' }}</small
+                    ></span
+                  ><span>{{ relacionadoSelecionado(item.id) ? 'Selecionado' : 'Adicionar' }}</span>
+                </button>
+              } @empty {
+                <p class="related-hint">
+                  Nenhum outro jogo nesta página. Tente outra busca ou página.
+                </p>
+              }
+            </div>
+            @if (ultimaPaginaRelacionados > 1) {
+              <nav class="related-pagination" aria-label="Páginas da busca de jogos relacionados">
+                <button
+                  type="button"
+                  [disabled]="paginaRelacionados <= 1"
+                  (click)="buscarRelacionados(paginaRelacionados - 1)"
+                >
+                  Anterior</button
+                ><span>{{ paginaRelacionados }} / {{ ultimaPaginaRelacionados }}</span
+                ><button
+                  type="button"
+                  [disabled]="paginaRelacionados >= ultimaPaginaRelacionados"
+                  (click)="buscarRelacionados(paginaRelacionados + 1)"
+                >
+                  Próxima
+                </button>
+              </nav>
+            }
+          }
+        </section>
+
+        @for (campo of objectKeys(erros); track campo) {
+          <p class="form-produto__erro">{{ erros[campo][0] }}</p>
+        }
+
+        @if (erroSalvar) {
+          <p class="form-produto__erro" role="alert">{{ erroSalvar }}</p>
+        }
+
+        <footer class="modal-produto__acoes">
+          <button
+            class="modal-produto__botao modal-produto__botao--secundario"
+            type="button"
+            (click)="fecharModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            class="modal-produto__botao modal-produto__botao--primario"
+            type="submit"
+            [disabled]="salvando"
+          >
+            {{ salvando ? 'Salvando…' : editingId ? 'Salvar alterações' : 'Adicionar jogo' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (produtoParaExcluir; as produto) {
+  <div class="modal-overlay" (click)="fecharModalExcluir()">
+    <section
+      class="modal-excluir"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-excluir-titulo"
+      (click)="$event.stopPropagation()"
+    >
+      <span class="modal-excluir__icone" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 6h18"></path>
+          <path d="M8 6V4h8v2"></path>
+          <path d="m19 6-1 14H6L5 6"></path>
+          <path d="M10 11v5M14 11v5"></path>
+        </svg>
+      </span>
+      <h2 id="modal-excluir-titulo">Excluir produto?</h2>
+      <p>
+        Tem certeza que deseja excluir <strong>{{ produto.name }}</strong
+        >? Esta ação não poderá ser desfeita.
+      </p>
+      <div class="modal-excluir__acoes">
+        <button
+          class="modal-produto__botao modal-produto__botao--secundario"
+          type="button"
+          (click)="fecharModalExcluir()"
+          [disabled]="excluindo"
+        >
+          Cancelar
+        </button>
+        <button
+          class="modal-produto__botao modal-excluir__botao-confirmar"
+          type="button"
+          (click)="confirmarExclusao()"
+          [disabled]="excluindo"
+        >
+          {{ excluindo ? 'Excluindo...' : 'Sim, excluir' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

@@ -1,0 +1,121 @@
+.product-gallery-editor {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 20px 0;
+  border-top: 1px solid #2d3c53;
+  border-bottom: 1px solid #2d3c53;
+}
+.product-gallery-editor header {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.product-gallery-editor h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.product-gallery-editor header p,
+.gallery-help {
+  color: #91a5c2;
+  font-size: 11px;
+  line-height: 1.65;
+  margin: 6px 0 12px;
+}
+.product-gallery-editor header > span {
+  font-size: 12px;
+  color: #a3b9d8;
+  white-space: nowrap;
+}
+.gallery-upload {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px dashed #526987;
+  background: #122136;
+  padding: 18px;
+  color: #e2ebf8;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gallery-upload:hover {
+  border-color: #91b5ff;
+  background: #182b45;
+}
+.gallery-upload svg {
+  width: 28px;
+  height: 28px;
+  color: #a3bfe4;
+  flex-shrink: 0;
+}
+.gallery-upload span {
+  font-size: 12px;
+}
+.gallery-upload small {
+  display: block;
+  color: #91a5c2;
+  font-size: 10px;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.gallery-upload > span:last-child {
+  margin-left: auto;
+  font-size: 24px;
+}
+.gallery-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.gallery-editor-grid figure {
+  margin: 0;
+  background: #0c1727;
+  border: 1px solid #30415a;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.gallery-editor-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.gallery-editor-grid figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px;
+  font-size: 9px;
+  color: #a3b9d8;
+}
+.gallery-editor-grid button {
+  border: 0;
+  padding: 6px 3px;
+  font: inherit;
+  background: transparent;
+  color: #e0b2b2;
+  cursor: pointer;
+}
+.gallery-editor-grid .gallery-pending {
+  border-color: #5b7ea9;
+}
+.product-gallery-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.product-gallery-editor button:focus-visible {
+  outline: 2px solid #91b5ff;
+  outline-offset: 3px;
+}
+@media (max-width: 500px) {
+  .gallery-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

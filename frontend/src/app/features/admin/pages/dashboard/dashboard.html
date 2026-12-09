@@ -1,0 +1,57 @@
+<section class="dashboard" aria-labelledby="dashboard-title">
+  <header class="dashboard__header">
+    <div><p class="eyebrow">PAINEL ADMINISTRATIVO</p><h1 id="dashboard-title">Visão geral</h1><p class="muted">Seu catálogo de jogos, em um só lugar.</p></div>
+    <button class="button button--outline" type="button" (click)="carregar()" [disabled]="carregando()">
+      <img src="/assets/icons/refresh.svg" alt="" aria-hidden="true" [class.is-spinning]="carregando()">
+      {{ carregando() ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+  </header>
+
+  <div class="welcome">
+    <div><span class="welcome__badge">GamesX · Administração</span><h2>Um catálogo pronto para jogar.</h2><p>Organize seus jogos e categorias e acompanhe o que precisa de atenção.</p></div>
+    <a class="button button--primary" routerLink="/admin/produtos">Gerenciar produtos <span aria-hidden="true">↗</span></a>
+  </div>
+
+  @if (erro()) {
+    <div class="error" role="alert">{{ erro() }} <button type="button" (click)="carregar()">Tentar novamente</button></div>
+  }
+  @if (carregando()) {
+    <p class="muted" role="status">Carregando os dados do catálogo...</p>
+    <div class="metrics" aria-hidden="true">@for (item of [1, 2, 3, 4]; track item) { <div class="metric skeleton"></div> }</div>
+  } @else if (!erro()) {
+    <div class="metrics">
+      <article class="metric"><span aria-hidden="true"></span><h2>Total de produtos</h2><strong>{{ produtos().length }}</strong><p>Jogos no catálogo</p></article>
+      <article class="metric metric--green"><span  aria-hidden="true"></span><h2>Produtos ativos</h2><strong>{{ ativos() }}</strong><p>{{ percentualAtivo() }}% do catálogo</p></article>
+      <article class="metric metric--amber"><span  aria-hidden="true"></span><h2>Produtos inativos</h2><strong>{{ inativos() }}</strong><p>Aguardando ativação</p></article>
+      <article class="metric metric--purple"><span aria-hidden="true"></span><h2>Categorias</h2><strong>{{ categorias().length }}</strong><p>Organização dos jogos</p></article>
+    </div>
+
+    <div class="panels">
+      <section class="panel" aria-labelledby="recentes-title">
+        <header class="panel__header"><div><h2 id="recentes-title">Produtos recentes</h2><p class="muted">Últimos jogos cadastrados</p></div><a routerLink="/admin/produtos">Ver todos <span aria-hidden="true">→</span></a></header>
+        <ul class="recent-list">
+          @for (produto of recentes(); track produto.id) {
+            <li class="recent">
+              @if (produto.coverUrl) { <img [src]="produto.coverUrl" [alt]="'Capa de ' + produto.name" loading="lazy"> }
+              @else { <span class="recent__placeholder" aria-label="Sem imagem">▦</span> }
+              <div class="recent__info"><h3>{{ produto.name }}</h3><p>{{ produto.category || 'Sem categoria' }}</p></div>
+              <div class="recent__value"><strong>{{ produto.price | currency:'BRL' }}</strong><span class="badge" [class.badge--inactive]="produto.status !== 'ativo'">{{ produto.status === 'ativo' ? 'Ativo' : 'Inativo' }}</span></div>
+            </li>
+          } @empty { <li class="empty">Seu catálogo começa aqui. <a routerLink="/admin/produtos">Cadastre seu primeiro jogo.</a></li> }
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="categorias-title">
+        <header class="panel__header"><div><h2 id="categorias-title">Jogos por categoria</h2><p class="muted">As 5 maiores categorias do catálogo</p></div></header>
+        <ul class="category-list">
+          @for (categoria of distribuicao(); track categoria.id) {
+            <li><div class="category-label"><span>{{ categoria.name }}</span><strong>{{ categoria.total }} {{ categoria.total === 1 ? 'jogo' : 'jogos' }}</strong></div><div class="bar" aria-hidden="true"><span [style.width.%]="categoria.percentual"></span></div></li>
+          } @empty { <li class="empty">Nenhuma categoria cadastrada.</li> }
+        </ul>
+        <a class="panel__link" routerLink="/admin/categorias">Gerenciar categorias <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+
+    <section class="attention" aria-labelledby="attention-title"><div class="attention__icon" aria-hidden="true">ⓘ</div><div><h2 id="attention-title">Atenção ao catálogo</h2><p>@if (semImagem()) { {{ semImagem() }} {{ semImagem() === 1 ? 'produto está sem imagem.' : 'produtos estão sem imagem.' }} Adicione capas para valorizar seus jogos. } @else if (produtos().length) { Todos os produtos têm imagem. Continue mantendo seu catálogo atualizado. } @else { Adicione produtos e categorias para começar a organizar sua loja. }</p></div><a routerLink="/admin/produtos">Revisar produtos →</a></section>
+    <p class="updated">Atualizado às {{ atualizadoEm() | date:'HH:mm' }}</p>
+  }
+</section>
