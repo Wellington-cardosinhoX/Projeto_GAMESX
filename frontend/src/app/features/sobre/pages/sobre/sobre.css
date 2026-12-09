@@ -296,10 +296,6 @@
 .about-mission__visual {
   width: 100%;
   height: 380px;
-
-  border: 1px solid var(--about-border);
-  border-radius: 8px;
-  background: transparent;
 }
 
 /* Caso uma imagem seja adicionada posteriormente */

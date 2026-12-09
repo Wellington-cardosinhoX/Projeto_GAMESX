@@ -157,8 +157,9 @@ export class Checkout implements OnInit, OnDestroy {
   }
 
   formatCardNumber(event: Event) {
-    const digits = (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 16);
-    this.paymentForm.controls.cardNumber.setValue(digits.replace(/(\d{4})(?=\d)/g, '$1 '));
+    const digits = (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 19);
+    const formatted = digits.match(/.{1,4}/g)?.join(' ') ?? '';
+    this.paymentForm.controls.cardNumber.setValue(formatted);
   }
 
   formatExpiry(event: Event) {
@@ -166,6 +167,76 @@ export class Checkout implements OnInit, OnDestroy {
     this.paymentForm.controls.expiry.setValue(
       digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits,
     );
+  }
+
+  formatCvv(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const maxLength = this.cardBrand() === 'American Express' ? 4 : 3;
+    const digits = input.value.replace(/\D/g, '').slice(0, maxLength);
+    this.paymentForm.controls.cvv.setValue(digits);
+  }
+
+  cardBrand(): string {
+    const number = this.paymentForm.controls.cardNumber.value.replace(/\D/g, '');
+    if (/^4/.test(number)) return 'Visa';
+    if (/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(number)) return 'Mastercard';
+    if (/^3[47]/.test(number)) return 'American Express';
+    if (/^(4011|4312|4389|4514|4576|5041|5067|5090|6277|6362|6363)/.test(number)) return 'Elo';
+    return '';
+  }
+
+  cardNumberIsValid(): boolean {
+    const number = this.paymentForm.controls.cardNumber.value.replace(/\D/g, '');
+    const brand = this.cardBrand();
+    const validLength = brand === 'American Express' ? number.length === 15 : number.length === 16;
+    if (!validLength) return false;
+
+    let sum = 0;
+    let doubleDigit = false;
+    for (let index = number.length - 1; index >= 0; index--) {
+      let digit = Number(number[index]);
+      if (doubleDigit) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+      doubleDigit = !doubleDigit;
+    }
+
+    return sum % 10 === 0;
+  }
+
+  expiryIsValid(): boolean {
+    const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(this.paymentForm.controls.expiry.value);
+    if (!match) return false;
+
+    const month = Number(match[1]);
+    const year = 2000 + Number(match[2]);
+    const now = new Date();
+    return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+  }
+
+  cvvIsValid(): boolean {
+    const cvv = this.paymentForm.controls.cvv.value;
+    return this.cardBrand() === 'American Express' ? /^\d{4}$/.test(cvv) : /^\d{3}$/.test(cvv);
+  }
+
+  cardholderIsValid(): boolean {
+    return /^[\p{L}][\p{L} .'-]{1,48}[\p{L}]$/u.test(this.paymentForm.controls.cardName.value.trim());
+  }
+
+  cardFieldError(field: 'cardName' | 'cardNumber' | 'expiry' | 'cvv'): string {
+    const control = this.paymentForm.controls[field];
+    if (!control.touched) return '';
+
+    if (field === 'cardName' && !this.cardholderIsValid()) return 'Informe o nome como aparece no cartão.';
+    if (field === 'cardNumber' && !this.cardNumberIsValid()) return 'Confira o número do cartão.';
+    if (field === 'expiry' && !this.expiryIsValid()) return 'Informe uma validade futura no formato MM/AA.';
+    if (field === 'cvv' && !this.cvvIsValid()) {
+      return this.cardBrand() === 'American Express' ? 'O código de segurança deve ter 4 dígitos.' : 'O código de segurança deve ter 3 dígitos.';
+    }
+
+    return '';
   }
 
   paymentIsValidForTemplate(): boolean {
@@ -176,10 +247,10 @@ export class Checkout implements OnInit, OnDestroy {
     if (this.selectedMethod() !== 'credit') return true;
     const values = this.paymentForm.getRawValue();
     return (
-      values.cardName.trim().length >= 3 &&
-      /^\d{4} \d{4} \d{4} \d{4}$/.test(values.cardNumber) &&
-      /^(0[1-9]|1[0-2])\/\d{2}$/.test(values.expiry) &&
-      /^\d{3,4}$/.test(values.cvv)
+      this.cardholderIsValid() &&
+      this.cardNumberIsValid() &&
+      this.expiryIsValid() &&
+      this.cvvIsValid()
     );
   }
 

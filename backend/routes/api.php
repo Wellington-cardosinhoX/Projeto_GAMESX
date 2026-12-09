@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\CategoryController;
+use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\ProductController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
@@ -38,6 +39,9 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::patch('notifications/read', [ProfileController::class, 'readNotifications']);
 
     Route::prefix('admin')->middleware('admin')->group(function () {
+        Route::get('profile', [AdminProfileController::class, 'show']);
+        Route::patch('profile', [AdminProfileController::class, 'update']);
+        Route::put('profile/password', [AdminProfileController::class, 'updatePassword']);
         Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('products', ProductController::class);
         Route::apiResource('users', UserController::class)->only(['index', 'store', 'update']);

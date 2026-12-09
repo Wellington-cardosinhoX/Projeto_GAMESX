@@ -225,6 +225,14 @@
   box-shadow: 0 0 0 3px rgb(0 240 255 / 7%);
 }
 
+.checkout-fields input[aria-invalid='true'] {
+  border-color: #e88b99;
+}
+
+.checkout-fields input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgb(232 139 153 / 12%);
+}
+
 .checkout-fields input::placeholder {
   color: #62728b;
 }
@@ -235,6 +243,10 @@
   font: 400 10px var(--font-body);
   letter-spacing: 0;
   text-transform: none;
+}
+
+.checkout-fields small.card-brand {
+  color: #8ca9cb;
 }
 
 .panel-actions {

@@ -84,6 +84,22 @@ p {
   border-radius: 12px;
 }
 
+.form-message {
+  border: 1px solid #34445e;
+  border-radius: 5px;
+  padding: 12px 16px;
+}
+
+.form-message--error {
+  color: #ffc2c2;
+  border-color: #78434b;
+}
+
+.form-message--success {
+  color: #b5f2d0;
+  border-color: #357458;
+}
+
 .profile__avatar {
   width: 64px;
   height: 64px;

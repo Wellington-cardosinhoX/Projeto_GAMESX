@@ -190,7 +190,9 @@
                       formControlName="cardName"
                       autocomplete="cc-name"
                       placeholder="Nome como aparece no cartão"
+                      [attr.aria-invalid]="cardFieldError('cardName') ? 'true' : null"
                     />
+                    @if (cardFieldError('cardName'); as message) { <small>{{ message }}</small> }
                   </label>
                   <label class="field-wide" for="card-number">
                     Número do cartão
@@ -200,9 +202,12 @@
                       inputmode="numeric"
                       autocomplete="cc-number"
                       placeholder="0000 0000 0000 0000"
-                      maxlength="19"
+                      maxlength="23"
                       (input)="formatCardNumber($event)"
+                      [attr.aria-invalid]="cardFieldError('cardNumber') ? 'true' : null"
                     />
+                    @if (cardFieldError('cardNumber'); as message) { <small>{{ message }}</small> }
+                    @if (cardBrand()) { <small class="card-brand">{{ cardBrand() }}</small> }
                   </label>
                   <label for="card-expiry">
                     Validade
@@ -214,7 +219,9 @@
                       placeholder="MM/AA"
                       maxlength="5"
                       (input)="formatExpiry($event)"
+                      [attr.aria-invalid]="cardFieldError('expiry') ? 'true' : null"
                     />
+                    @if (cardFieldError('expiry'); as message) { <small>{{ message }}</small> }
                   </label>
                   <label for="card-cvv">
                     CVV
@@ -224,9 +231,12 @@
                       type="password"
                       inputmode="numeric"
                       autocomplete="cc-csc"
-                      placeholder="•••"
+                      [placeholder]="cardBrand() === 'American Express' ? '••••' : '•••'"
                       maxlength="4"
+                      (input)="formatCvv($event)"
+                      [attr.aria-invalid]="cardFieldError('cvv') ? 'true' : null"
                     />
+                    @if (cardFieldError('cvv'); as message) { <small>{{ message }}</small> }
                   </label>
                   <label class="field-wide" for="installments">
                     Parcelamento
@@ -236,9 +246,6 @@
                       <option value="3">3x sem juros</option>
                     </select>
                   </label>
-                  @if (paymentForm.touched && !paymentIsValidForTemplate()) {
-                    <small class="payment-error">Preencha corretamente os dados do cartão.</small>
-                  }
                 </div>
               } @else {
                 <div class="payment-placeholder">

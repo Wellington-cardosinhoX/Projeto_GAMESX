@@ -20,10 +20,10 @@
     <div class="metrics" aria-hidden="true">@for (item of [1, 2, 3, 4]; track item) { <div class="metric skeleton"></div> }</div>
   } @else if (!erro()) {
     <div class="metrics">
-      <article class="metric"><span class="metric__icon" aria-hidden="true">▦</span><h2>Total de produtos</h2><strong>{{ produtos().length }}</strong><p>Jogos no catálogo</p></article>
-      <article class="metric metric--green"><span class="metric__icon" aria-hidden="true">✓</span><h2>Produtos ativos</h2><strong>{{ ativos() }}</strong><p>{{ percentualAtivo() }}% do catálogo</p></article>
-      <article class="metric metric--amber"><span class="metric__icon" aria-hidden="true">Ⅱ</span><h2>Produtos inativos</h2><strong>{{ inativos() }}</strong><p>Aguardando ativação</p></article>
-      <article class="metric metric--purple"><span class="metric__icon" aria-hidden="true">◇</span><h2>Categorias</h2><strong>{{ categorias().length }}</strong><p>Organização dos jogos</p></article>
+      <article class="metric"><span aria-hidden="true"></span><h2>Total de produtos</h2><strong>{{ produtos().length }}</strong><p>Jogos no catálogo</p></article>
+      <article class="metric metric--green"><span  aria-hidden="true"></span><h2>Produtos ativos</h2><strong>{{ ativos() }}</strong><p>{{ percentualAtivo() }}% do catálogo</p></article>
+      <article class="metric metric--amber"><span  aria-hidden="true"></span><h2>Produtos inativos</h2><strong>{{ inativos() }}</strong><p>Aguardando ativação</p></article>
+      <article class="metric metric--purple"><span aria-hidden="true"></span><h2>Categorias</h2><strong>{{ categorias().length }}</strong><p>Organização dos jogos</p></article>
     </div>
 
     <div class="panels">
